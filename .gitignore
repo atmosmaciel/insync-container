@@ -1,0 +1,9 @@
+# Secrets & local runtime state — never commit
+.env
+data/
+**/.config/Insync/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store

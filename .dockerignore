@@ -1,0 +1,20 @@
+# Build context hygiene — keep the image build fast and free of host artifacts.
+.git
+.github
+.gitignore
+.dockerignore
+
+# Docs & meta (not needed inside the image)
+*.md
+LICENSE
+assets/
+
+# Local runtime data / secrets — must never leak into the image
+.env
+data/
+**/.config/Insync/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store

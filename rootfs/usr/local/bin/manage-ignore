@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# manage-ignore — open the Insync ignore-list TUI for an account.
+# Usage (inside the container): manage-ignore [account-email]
+set -euo pipefail
+
+# shellcheck source=/usr/local/bin/lib-insync.sh
+source /usr/local/bin/lib-insync.sh
+
+export TERM="${TERM:-xterm}"
+run_as_insync insync-headless manage_ignore_list "$@"

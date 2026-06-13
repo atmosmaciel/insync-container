@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# insync-authorize — link configured Google Drive accounts into the running
+# Insync daemon. Idempotent: an account that is already linked is skipped, so
+# this is safe to run on every container start and via `make authorize`.
+#
+# Reads numbered accounts from the environment, 1..N, stopping at the first
+# gap:
+#   INSYNC<N>_USERNAME   (required)  e.g. user@gmail.com
+#   INSYNC<N>_AUTH_CODE  (required for first link) from https://www.insynchq.com/auth
+#   INSYNC<N>_DOWNLOAD   (optional)  link | ms-office | open-document
+#                                    falls back to the global DOWNLOAD
+#
+# Assumes the insync-headless daemon is already running.
+set -euo pipefail
+
+# shellcheck source=/usr/local/bin/lib-insync.sh
+source /usr/local/bin/lib-insync.sh
+
+if ! wait_for_daemon; then
+    die "Insync daemon is not responding; cannot authorize accounts"
+fi
+
+# Snapshot of already-linked accounts (emails), fetched once for idempotency.
+linked_accounts="$(run_as_insync insync-headless get_account_information 2>/dev/null || true)"
+
+authorized=0
+unlinked=()
+i=1
+while true; do
+    username_var="INSYNC${i}_USERNAME"
+    username="${!username_var:-}"
+
+    # Stop at the first unconfigured slot — accounts must be contiguous from 1.
+    [[ -z "${username}" ]] && break
+
+    auth_var="INSYNC${i}_AUTH_CODE"
+    download_var="INSYNC${i}_DOWNLOAD"
+    auth_code="${!auth_var:-}"
+    download="${!download_var:-${DOWNLOAD}}"
+
+    account_path="${INSYNC_DATA}/${username}"
+
+    # -w (word boundary) avoids a substring false positive, e.g. a linked
+    # 'myuser@gmail.com' matching a configured 'user@gmail.com'.
+    if grep -qwiF -- "${username}" <<<"${linked_accounts}"; then
+        log "Account #${i} '${username}' already linked — skipping"
+        i=$(( i + 1 ))
+        continue
+    fi
+
+    if [[ -z "${auth_code}" ]]; then
+        log_warn "Account #${i} '${username}' is not linked and ${auth_var} is empty — skipping."
+        log_warn "Obtain a fresh code at https://www.insynchq.com/auth and set ${auth_var}, then re-run authorization."
+        unlinked+=("${username}")
+        i=$(( i + 1 ))
+        continue
+    fi
+
+    log "Linking account #${i} '${username}' (download=${download})"
+    run_as_insync mkdir -p "${account_path}"
+    # add_account requires the auth code; never log the code itself.
+    if run_as_insync insync-headless add_account \
+            -a "${auth_code}" \
+            -p "${account_path}" \
+            -e "${download}"; then
+        log "Account #${i} '${username}' linked successfully"
+        authorized=$(( authorized + 1 ))
+    else
+        log_error "Failed to link account #${i} '${username}' — the auth code may be expired or already used"
+        unlinked+=("${username}")
+    fi
+
+    i=$(( i + 1 ))
+done
+
+log "Authorization pass complete (${authorized} account(s) newly linked)"
+
+# Don't abort: a container with already-linked accounts must keep running, and
+# crash-looping on ZimaOS is worse UX. But make unlinked accounts loud so the
+# operator knows to supply a fresh code and run `make authorize`.
+if (( ${#unlinked[@]} > 0 )); then
+    log_warn "The following account(s) are NOT linked and will not sync: ${unlinked[*]}"
+    log_warn "Set a fresh INSYNC<N>_AUTH_CODE (https://www.insynchq.com/auth) and run: make authorize"
+fi

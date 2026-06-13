@@ -1,0 +1,77 @@
+# insync-docker — universal Docker Compose definition.
+#
+# Works on any Docker host. The x-casaos block at the bottom adds metadata so
+# the service shows up nicely in the ZimaOS / CasaOS app store; non-CasaOS
+# engines simply ignore it.
+#
+# Quick start:
+#   1. cp .env.example .env  and fill in INSYNC1_USERNAME / INSYNC1_AUTH_CODE
+#      (fresh code from https://www.insynchq.com/auth).
+#   2. docker compose up -d
+services:
+  insync:
+    image: ghcr.io/atmosmps/insync-docker:latest
+    # To build locally instead of pulling, comment `image` above and uncomment:
+    # build: .
+    container_name: insync
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Etc/UTC}
+      # Primary account (required). Add INSYNC2_*, INSYNC3_* ... for more.
+      INSYNC1_USERNAME: ${INSYNC1_USERNAME:?set INSYNC1_USERNAME in .env}
+      INSYNC1_AUTH_CODE: ${INSYNC1_AUTH_CODE:-}
+      INSYNC1_DOWNLOAD: ${INSYNC1_DOWNLOAD:-link}
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      interval: 1m
+      timeout: 10s
+      start_period: 2m
+      retries: 3
+
+x-casaos:
+  architectures:
+    - amd64
+  main: insync
+  description:
+    en_us: >-
+      Insync (insync-headless) Google Drive sync client, containerized for NAS
+      and ZimaOS. Syncs one or more Google Drive accounts to a local folder.
+      Requires a paid Insync license and an auth code from
+      https://www.insynchq.com/auth.
+  tagline:
+    en_us: Sync Google Drive to your NAS with Insync
+  developer: atmosmps
+  author: atmosmps
+  icon: https://raw.githubusercontent.com/atmosmps/insync-docker/main/assets/insync.png
+  title:
+    en_us: Insync
+  category: Backup
+  port_map: ""
+  index: /
+  envs:
+    - container: PUID
+      description:
+        en_us: User ID that owns the synced files (match your NAS user).
+    - container: PGID
+      description:
+        en_us: Group ID that owns the synced files (match your NAS group).
+    - container: TZ
+      description:
+        en_us: Timezone, e.g. America/Sao_Paulo.
+    - container: INSYNC1_USERNAME
+      description:
+        en_us: Google Drive account email, e.g. user@gmail.com.
+    - container: INSYNC1_AUTH_CODE
+      description:
+        en_us: One-time auth code from https://www.insynchq.com/auth (expires quickly).
+    - container: INSYNC1_DOWNLOAD
+      description:
+        en_us: How to export Google docs — link | ms-office | open-document.
+  volumes:
+    - container: /data
+      description:
+        en_us: Insync config and all synced files. Map to persistent NAS storage.

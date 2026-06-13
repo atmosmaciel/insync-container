@@ -1,0 +1,15 @@
+# Keep dependencies current (and pinned digests fresh) automatically.
+# Addresses supply-chain risk without hand-maintaining SHA pins.
+version: 2
+updates:
+  # GitHub Actions used in workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Base image in the Dockerfile (FROM ... ) — proposes digest/tag bumps.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
