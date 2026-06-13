@@ -24,5 +24,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Makefile` with build/run/maintenance/lint targets.
 - GitHub Actions workflow building on PRs and publishing amd64 images to GHCR
   on `main` and tags.
+- `CONTRIBUTING.md` with local build, run, lint, and test instructions.
 
 [Unreleased]: https://github.com/atmosmps/insync-docker/commits/main

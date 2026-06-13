@@ -132,6 +132,11 @@ idempotently → enables autostart → stops the temporary daemon → `exec`s th
 foreground daemon (`insync-headless start --no-daemon`) as the runtime user.
 See [`rootfs/usr/local/bin/`](rootfs/usr/local/bin/).
 
+## Contributing
+
+Build instructions, the local dev workflow, and the test checklist live in
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Insync itself is proprietary and requires a
