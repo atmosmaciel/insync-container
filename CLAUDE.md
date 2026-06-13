@@ -16,6 +16,25 @@ unmaintained `tiredofit/docker-insync` and `oneguynick/insync`.
 > from `apt.insync.io` (not the deprecated `apt-key`/`ACCAF35C`), a **bookworm**
 > base (not buster/stretch), and `rootfs/` (not `install/`) as the overlay root.
 
+## Sub Agents And Plugins LLM Usage
+
+Always delegate specific tasks to specialized agents:
+
+| Tarefa                           | Agente                                                            |
+|----------------------------------|-------------------------------------------------------------------|
+| Implementação Python             | `python-development`                                              |
+| Implementação React/TS           | `javascript-typescript:typescript-pro`, `:javascript-pro`         |
+| Arquitetura backend              | `backend-development:backend-architect`                           |
+| Revisão de código                | `comprehensive-review:code-reviewer`, `feature-dev:code-reviewer` |
+| Revisão de segurança             | `security-scanning:security-auditor`                              |
+| Performance                      | `backend-development:performance-engineer`                        |
+| Exploração de código (>3 buscas) | `Explore`                                                         |
+| Documentação técnica             | `documentation-generation:docs-architect`                         |
+| Testes                           | `backend-development:test-automator`, `tdd-workflows:tdd-cycle`   |
+
+**Fluxo padrão:** implementação pelo agente especialista → `code-reviewer` →
+correções pelo agente original se houver achados.
+
 ## Build, run & lint
 
 No compiler or test suite — the "source" is the `Dockerfile` plus the bash
