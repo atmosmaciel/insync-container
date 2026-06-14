@@ -25,12 +25,12 @@ Dockerfile does `COPY rootfs/ /`). Edit scripts there to change runtime behavior
 
 ## Prerequisites
 
-| Tool             | Required | Purpose                                         |
-| ---------------- | -------- | ----------------------------------------------- |
-| Docker + Compose | yes      | Build and run the image.                        |
-| `make`           | recommended | Wraps every common task.                     |
-| `shellcheck`     | for linting | Static analysis of the bash scripts.         |
-| `hadolint`       | for linting | Dockerfile linting.                          |
+| Tool             | Required    | Purpose                              |
+|------------------|-------------|--------------------------------------|
+| Docker + Compose | yes         | Build and run the image.             |
+| `make`           | recommended | Wraps every common task.             |
+| `shellcheck`     | for linting | Static analysis of the bash scripts. |
+| `hadolint`       | for linting | Dockerfile linting.                  |
 
 Install the linters (optional, used by `make lint`):
 
