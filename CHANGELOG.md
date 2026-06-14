@@ -25,5 +25,28 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - GitHub Actions workflow building on PRs and publishing amd64 images to GHCR
   on `main` and tags.
 - `CONTRIBUTING.md` with local build, run, lint, and test instructions.
+- CI `lint` job (shellcheck + hadolint) gating the build.
+
+### Changed
+
+- Pinned the Debian base image by digest for reproducible builds (Dependabot
+  keeps it fresh).
+- `wait_for_daemon` now measures elapsed time with `$SECONDS` for accurate
+  timeout semantics.
+
+### Fixed
+
+- `defaults.env` now mirrors the `Dockerfile` `ENV` for `PUID`, `PGID`, and `TZ`
+  so scripts work standalone.
+- `entrypoint.sh` validates `PUID`/`PGID` are integers and fails fast with a
+  clear message instead of a cryptic `usermod`/`chown` error.
+
+### Security
+
+- The temporary setup daemon is now stopped via an `EXIT` trap, so a failing
+  setup step can no longer leave a stale lock in the persistent `/data` config.
+- Custom pre-start hooks are skipped (with a warning) unless owned by root and
+  not group/other-writable, preventing a permissive mount from becoming a
+  privilege vector.
 
 [Unreleased]: https://github.com/atmosmps/insync-docker/commits/main

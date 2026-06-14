@@ -19,6 +19,11 @@ source /usr/local/bin/lib-insync.sh
 # 1. Runtime user + data ownership (NAS/ZimaOS friendly).
 # ---------------------------------------------------------------------------
 setup_user() {
+    # Fail fast on non-numeric ids; otherwise usermod/chown would abort later
+    # under `set -e` with a cryptic error.
+    [[ "${PUID}" =~ ^[0-9]+$ ]] || die "PUID must be a non-negative integer, got: '${PUID}'"
+    [[ "${PGID}" =~ ^[0-9]+$ ]] || die "PGID must be a non-negative integer, got: '${PGID}'"
+
     local current_uid current_gid
     current_uid="$(id -u "${INSYNC_USER}")"
     current_gid="$(id -g "${INSYNC_USER}")"
@@ -76,6 +81,11 @@ run_setup() {
     log "Starting temporary daemon for setup"
     run_as_insync insync-headless start >/dev/null 2>&1 || true
 
+    # Guarantee the temporary daemon is stopped even if a setup step dies under
+    # `set -e`, so it never leaves a stale lock in the persistent /data config.
+    # Cleared before the graceful shutdown below.
+    trap 'run_as_insync insync-headless quit >/dev/null 2>&1 || true' EXIT
+
     if ! wait_for_daemon; then
         die "Insync daemon did not become ready within ${INSYNC_DAEMON_TIMEOUT}s"
     fi
@@ -88,6 +98,7 @@ run_setup() {
     run_as_insync insync-headless set_autostart yes >/dev/null 2>&1 || true
 
     log "Stopping temporary daemon"
+    trap - EXIT
     run_as_insync insync-headless quit >/dev/null 2>&1 || true
     # Wait until the daemon stops answering, then a short grace so the kernel
     # fully releases its socket/lock before the foreground daemon binds it.
@@ -108,9 +119,21 @@ run_setup() {
 # ---------------------------------------------------------------------------
 run_custom_scripts() {
     [[ -d "${CUSTOM_SCRIPTS_DIR}" ]] || return 0
-    local script
+    local script owner perms
     for script in "${CUSTOM_SCRIPTS_DIR}"/*.sh; do
         [[ -e "${script}" ]] || continue
+        # These run as root, so refuse anything not owned by root or writable by
+        # group/other — a permissive mount must not become a privilege vector.
+        owner="$(stat -c '%u' "${script}")"
+        perms="$(stat -c '%a' "${script}")"
+        if [[ "${owner}" != "0" ]]; then
+            log_warn "Skipping ${script}: not owned by root (uid ${owner})"
+            continue
+        fi
+        if (( 8#${perms} & 0022 )); then
+            log_warn "Skipping ${script}: group/other-writable (mode ${perms})"
+            continue
+        fi
         log "Running custom script: ${script}"
         # shellcheck source=/dev/null
         bash "${script}" || log_warn "Custom script ${script} exited non-zero"

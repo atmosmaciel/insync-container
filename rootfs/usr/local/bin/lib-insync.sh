@@ -56,13 +56,12 @@ insync_status() {
 # Returns 0 on success, 1 on timeout. Avoids brittle fixed sleeps.
 wait_for_daemon() {
     local timeout="${1:-${INSYNC_DAEMON_TIMEOUT:-60}}"
-    local elapsed=0
-    while (( elapsed < timeout )); do
+    local start="${SECONDS}"
+    while (( SECONDS - start < timeout )); do
         if insync_status >/dev/null 2>&1; then
             return 0
         fi
         sleep 2
-        elapsed=$(( elapsed + 2 ))
     done
     return 1
 }

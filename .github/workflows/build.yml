@@ -17,8 +17,28 @@ env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # shellcheck is pre-installed on GitHub-hosted ubuntu runners.
+      # -x follows `source` directives; -P rootfs resolves their absolute
+      # /usr/local/bin paths against the overlay tree. Mirrors `make lint`.
+      - name: Lint shell scripts (shellcheck)
+        run: shellcheck -x -P rootfs rootfs/usr/local/bin/*
+
+      - name: Lint Dockerfile (hadolint)
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+
   build:
     runs-on: ubuntu-latest
+    needs: lint
     permissions:
       contents: read
       packages: write

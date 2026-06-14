@@ -6,12 +6,15 @@
 # buster -> bookworm/trixie. To move to trixie, change INSYNC_CODENAME below
 # and the FROM tag together.
 #
-# For fully reproducible builds, pin by digest:
-#   FROM debian:bookworm-slim@sha256:<digest>
+# Pinned by digest for reproducible builds; the tag is kept for readability.
 # Dependabot (.github/dependabot.yml) proposes digest/tag bumps weekly.
-FROM debian:bookworm-slim
+FROM debian:bookworm-slim@sha256:96e378d7e6531ac9a15ad505478fcc2e69f371b10f5cdf87857c4b8188404716
 
 ARG INSYNC_CODENAME=bookworm
+
+# Bash with pipefail so a failing curl in the keyring pipe aborts the build
+# instead of silently installing with an empty/partial keyring.
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 LABEL org.opencontainers.image.title="insync-docker" \
       org.opencontainers.image.description="Containerized Insync (insync-headless) Google Drive sync client, NAS/ZimaOS friendly" \

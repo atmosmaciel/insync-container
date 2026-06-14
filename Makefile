@@ -47,7 +47,7 @@ manage-ignore: ## Open the ignore-list TUI (use: make manage-ignore ARGS=email)
 
 lint: ## Lint Dockerfile (hadolint) and shell scripts (shellcheck) if available
 	@command -v hadolint >/dev/null 2>&1 && hadolint Dockerfile || echo "hadolint not installed — skipping Dockerfile lint"
-	@command -v shellcheck >/dev/null 2>&1 && shellcheck -x rootfs/usr/local/bin/* || echo "shellcheck not installed — skipping shell lint"
+	@command -v shellcheck >/dev/null 2>&1 && shellcheck -x -P rootfs rootfs/usr/local/bin/* || echo "shellcheck not installed — skipping shell lint"
 
 push: build ## Build and push the image to the registry
 	docker push $(IMAGE):$(TAG)
