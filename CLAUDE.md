@@ -20,20 +20,20 @@ unmaintained `tiredofit/docker-insync` and `oneguynick/insync`.
 
 Always delegate specific tasks to specialized agents:
 
-| Tarefa                           | Agente                                                            |
-|----------------------------------|-------------------------------------------------------------------|
-| Implementação Python             | `python-development`                                              |
-| Implementação React/TS           | `javascript-typescript:typescript-pro`, `:javascript-pro`         |
-| Arquitetura backend              | `backend-development:backend-architect`                           |
-| Revisão de código                | `comprehensive-review:code-reviewer`, `feature-dev:code-reviewer` |
-| Revisão de segurança             | `security-scanning:security-auditor`                              |
-| Performance                      | `backend-development:performance-engineer`                        |
-| Exploração de código (>3 buscas) | `Explore`                                                         |
-| Documentação técnica             | `documentation-generation:docs-architect`                         |
-| Testes                           | `backend-development:test-automator`, `tdd-workflows:tdd-cycle`   |
+| Task                            | Agent                                                             |
+|---------------------------------|-------------------------------------------------------------------|
+| Python implementation           | `python-development`                                              |
+| React/TS implementation         | `javascript-typescript:typescript-pro`, `:javascript-pro`         |
+| Backend architecture            | `backend-development:backend-architect`                           |
+| Code review                     | `comprehensive-review:code-reviewer`, `feature-dev:code-reviewer` |
+| Security review                 | `security-scanning:security-auditor`                              |
+| Performance                     | `backend-development:performance-engineer`                        |
+| Code exploration (>3 searches)  | `Explore`                                                         |
+| Technical documentation         | `documentation-generation:docs-architect`                         |
+| Testing                         | `backend-development:test-automator`, `tdd-workflows:tdd-cycle`   |
 
-**Fluxo padrão:** implementação pelo agente especialista → `code-reviewer` →
-correções pelo agente original se houver achados.
+**Standard flow:** implementation by the specialist agent → `code-reviewer` →
+fixes by the original agent if there are findings.
 
 ## Build, run & lint
 
