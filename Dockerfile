@@ -41,6 +41,8 @@ RUN set -eux; \
         curl \
         gnupg \
         gosu \
+        lsb-release \
+        procps \
         tini \
         tzdata; \
     # Current Insync APT repo: signed-by keyring (apt-key is deprecated).
