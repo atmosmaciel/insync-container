@@ -49,4 +49,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   not group/other-writable, preventing a permissive mount from becoming a
   privilege vector.
 
-[Unreleased]: https://github.com/atmosmps/insync-docker/commits/main
+[Unreleased]: https://github.com/atmosmaciel/insync-docker/commits/main

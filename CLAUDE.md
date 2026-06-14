@@ -42,7 +42,7 @@ scripts under `rootfs/`. Validate by building, linting, and running. `make help`
 lists every task; the common ones:
 
 ```bash
-make build                    # docker build -t ghcr.io/atmosmps/insync-docker:latest .
+make build                    # docker build -t ghcr.io/atmosmaciel/insync-docker:latest .
 make build TAG=dev            # override IMAGE/TAG
 docker build --build-arg INSYNC_CODENAME=trixie -t insync-docker:trixie .
 

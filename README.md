@@ -52,7 +52,7 @@ docker run -d --name insync --restart unless-stopped \
   -e INSYNC1_AUTH_CODE=PASTE_FRESH_CODE \
   -e INSYNC1_DOWNLOAD=link \
   -v /your/nas/path:/data \
-  ghcr.io/atmosmps/insync-docker:latest
+  ghcr.io/atmosmaciel/insync-docker:latest
 ```
 
 ## Installing on ZimaOS

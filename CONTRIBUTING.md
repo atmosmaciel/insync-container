@@ -49,7 +49,7 @@ license** and a fresh **auth code** from <https://www.insynchq.com/auth>.
 ## Build locally
 
 ```bash
-make build                       # builds ghcr.io/atmosmps/insync-docker:latest
+make build                       # builds ghcr.io/atmosmaciel/insync-docker:latest
 # or override the image/tag:
 make build IMAGE=insync-docker TAG=dev
 # or directly:

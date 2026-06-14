@@ -7,7 +7,7 @@ Requirements:
 
 - Square PNG, **256×256** recommended (CasaOS/ZimaOS render it in the app grid).
 - Keep the filename `insync.png` so the `icon:` URL resolves:
-  `https://raw.githubusercontent.com/atmosmps/insync-docker/main/assets/insync.png`
+  `https://raw.githubusercontent.com/atmosmaciel/insync-docker/main/assets/insync.png`
 
 Until a real icon is committed, ZimaOS falls back to a generic placeholder — the
 app still installs and runs.

@@ -10,7 +10,7 @@
 #   2. docker compose up -d
 services:
   insync:
-    image: ghcr.io/atmosmps/insync-docker:latest
+    image: ghcr.io/atmosmaciel/insync-docker:latest
     # To build locally instead of pulling, comment `image` above and uncomment:
     # build: .
     container_name: insync
@@ -26,7 +26,7 @@ services:
     volumes:
       - ${DATA_DIR:-./data}:/data
     healthcheck:
-      test: ["CMD", "/usr/local/bin/healthcheck.sh"]
+      test: [ "CMD", "/usr/local/bin/healthcheck.sh" ]
       interval: 1m
       timeout: 10s
       start_period: 2m
@@ -44,9 +44,9 @@ x-casaos:
       https://www.insynchq.com/auth.
   tagline:
     en_us: Sync Google Drive to your NAS with Insync
-  developer: atmosmps
-  author: atmosmps
-  icon: https://raw.githubusercontent.com/atmosmps/insync-docker/main/assets/insync.png
+  developer: atmosmaciel
+  author: atmosmaciel
+  icon: https://raw.githubusercontent.com/atmosmaciel/insync-docker/main/assets/insync.png
   title:
     en_us: Insync
   category: Backup

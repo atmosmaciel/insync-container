@@ -19,7 +19,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 LABEL org.opencontainers.image.title="insync-docker" \
       org.opencontainers.image.description="Containerized Insync (insync-headless) Google Drive sync client, NAS/ZimaOS friendly" \
       org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.source="https://github.com/atmosmps/insync-docker"
+      org.opencontainers.image.source="https://github.com/atmosmaciel/insync-docker"
 
 # C.UTF-8 keeps the ncurses management TUIs (manage_selective_sync / manage_ignore_list) sane.
 ENV LANG=C.UTF-8 \

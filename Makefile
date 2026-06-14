@@ -1,7 +1,7 @@
 # insync-docker — developer & operator tasks.
 # Usage: `make help`
 
-IMAGE   ?= ghcr.io/atmosmps/insync-docker
+IMAGE   ?= ghcr.io/atmosmaciel/insync-docker
 TAG     ?= latest
 CONTAINER ?= insync
 COMPOSE ?= docker compose
