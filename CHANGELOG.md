@@ -26,6 +26,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   on `main` and tags.
 - `CONTRIBUTING.md` with local build, run, lint, and test instructions.
 - CI `lint` job (shellcheck + hadolint) gating the build.
+- `Makefile` `check-linux` guard enforcing Linux hosts for local tasks (rejecting
+  macOS and other non-Linux hosts).
 
 ### Changed
 
@@ -33,6 +35,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   keeps it fresh).
 - `wait_for_daemon` now measures elapsed time with `$SECONDS` for accurate
   timeout semantics.
+- Scoped `Makefile` (`--platform linux/amd64`), `docker-compose.yml`
+  (`platform: linux/amd64`), `Dockerfile` metadata, and documentation explicitly
+  to Linux (`linux/amd64`) hosts and Linux-based NAS platforms, excluding macOS.
+- Converted `CLAUDE.md` to `AGENTS.md` for agent-agnostic repository guidance.
+
+### Removed
+
+- `.DS_Store` entries from `.gitignore` and `.dockerignore`.
 
 ### Fixed
 

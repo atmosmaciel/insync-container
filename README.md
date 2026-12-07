@@ -1,9 +1,11 @@
 # insync-docker
 
 Run [Insync](https://www.insynchq.com/) (the Google Drive sync client) in a
-container — secure, reproducible, and easy to maintain. Built to run anywhere
-Docker runs, with first-class support for **[ZimaOS](https://www.zimaspace.com/zimaos)**
-and other CasaOS-based NAS platforms.
+container: secure, reproducible, and easy to maintain. Built exclusively for
+**Linux (`linux/amd64`)** hosts and Linux-based NAS platforms, with first-class
+support for **[ZimaOS](https://www.zimaspace.com/zimaos)**, CasaOS, and other
+Linux NAS environments (Synology, TrueNAS SCALE, Unraid, OpenMediaVault).
+**macOS is not supported.**
 
 This is a modern, from-scratch rewrite inspired by the now-unmaintained
 [`tiredofit/docker-insync`](https://github.com/tiredofit/docker-insync) and
@@ -27,8 +29,10 @@ in a small, auditable set of shell scripts.
 
 ## Prerequisites
 
+- A **Linux** host (`x86_64` / `amd64`) running Docker Engine (or a Linux-based
+  NAS platform). macOS is not supported.
 - A **paid Insync license** linked to your Google account.
-- An **auth code** from <https://www.insynchq.com/auth>. It expires quickly —
+- An **auth code** from <https://www.insynchq.com/auth>. It expires quickly:
   generate it right before the first start.
 
 ## Quick start (Docker Compose)
@@ -92,11 +96,13 @@ Compose, also declare them in the `environment:` block of `docker-compose.yml`.
 
 ## Maintenance
 
-A `Makefile` wraps the common operations (`make help` lists them all):
+A `Makefile` wraps the common operations (`make help` lists them all). All
+operational targets verify that the host OS is Linux (`check-linux`):
 
 | Command              | What it does                                            |
 |----------------------|---------------------------------------------------------|
-| `make build`         | Build the image locally.                                |
+| `make check-linux`   | Verify the host OS is Linux.                            |
+| `make build`         | Build the image locally (`linux/amd64`).                |
 | `make up` / `down`   | Start / stop the Compose stack.                         |
 | `make logs`          | Follow logs.                                            |
 | `make status`        | Show Insync sync status (`get_status`).                 |

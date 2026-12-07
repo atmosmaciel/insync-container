@@ -1,12 +1,13 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI coding agents when working with code in this repository.
 
 ## What this is
 
 `insync-docker` containerizes [Insync](https://www.insynchq.com) (`insync-headless`,
-a Google Drive sync client) for any Docker host, with first-class **ZimaOS/CasaOS** support. It is a **from-scratch
-rewrite** inspired by the
+a Google Drive sync client) exclusively for **Linux (`linux/amd64`)** Docker hosts
+and Linux-based **NAS platforms** (with first-class **ZimaOS/CasaOS** support).
+macOS is not supported. It is a **from-scratch rewrite** inspired by the
 unmaintained `tiredofit/docker-insync` and `oneguynick/insync`.
 
 > The parent workspace `CLAUDE.md` (`../CLAUDE.md`) documents those two *older*
@@ -42,9 +43,10 @@ scripts under `rootfs/`. Validate by building, linting, and running. `make help`
 lists every task; the common ones:
 
 ```bash
-make build                    # docker build -t ghcr.io/atmosmaciel/insync-docker:latest .
-make build TAG=dev            # override IMAGE/TAG
-docker build --build-arg INSYNC_CODENAME=trixie -t insync-docker:trixie .
+make check-linux              # verify host OS is Linux (enforced by operational targets)
+make build                    # docker build --platform linux/amd64 -t ghcr.io/atmosmaciel/insync-docker:latest .
+make build TAG=dev            # override IMAGE/TAG (PLATFORM defaults to linux/amd64)
+docker build --platform linux/amd64 --build-arg INSYNC_CODENAME=trixie -t insync-docker:trixie .
 
 make up / down / restart      # docker compose lifecycle (restart verifies idempotent re-auth)
 make logs                     # follow logs

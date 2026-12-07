@@ -7,8 +7,9 @@ to build, run, and test the project locally.
 
 ```
 Dockerfile                       # image definition (debian-slim + insync-headless)
-docker-compose.yml               # universal compose + x-casaos metadata
-Makefile                         # all dev/operator tasks (run `make help`)
+docker-compose.yml               # Linux/NAS compose (linux/amd64) + x-casaos metadata
+Makefile                         # Linux-enforced dev/operator tasks (run `make help`)
+AGENTS.md                        # guidance for AI coding agents
 rootfs/                          # files overlaid onto the image at /
   usr/local/bin/                 # entrypoint + helper scripts (the real logic)
     entrypoint.sh                #   PID1 lifecycle (via tini)
@@ -25,12 +26,13 @@ Dockerfile does `COPY rootfs/ /`). Edit scripts there to change runtime behavior
 
 ## Prerequisites
 
-| Tool             | Required    | Purpose                              |
-|------------------|-------------|--------------------------------------|
-| Docker + Compose | yes         | Build and run the image.             |
-| `make`           | recommended | Wraps every common task.             |
-| `shellcheck`     | for linting | Static analysis of the bash scripts. |
-| `hadolint`       | for linting | Dockerfile linting.                  |
+| Tool / Platform  | Required    | Purpose                                                       |
+|------------------|-------------|---------------------------------------------------------------|
+| Linux (`x86_64`) | yes         | Only Linux hosts are supported (macOS is not supported).      |
+| Docker + Compose | yes         | Build and run the image (`linux/amd64`).                      |
+| `make`           | recommended | Wraps every common task (validates Linux host via `uname -s`).|
+| `shellcheck`     | for linting | Static analysis of the bash scripts.                          |
+| `hadolint`       | for linting | Dockerfile linting.                                           |
 
 Install the linters (optional, used by `make lint`):
 
@@ -48,12 +50,15 @@ license** and a fresh **auth code** from <https://www.insynchq.com/auth>.
 
 ## Build locally
 
+All operational `Makefile` targets run `check-linux` first and build explicitly
+for `PLATFORM=linux/amd64`:
+
 ```bash
-make build                       # builds ghcr.io/atmosmaciel/insync-docker:latest
+make build                       # builds ghcr.io/atmosmaciel/insync-docker:latest (linux/amd64)
 # or override the image/tag:
 make build IMAGE=insync-docker TAG=dev
 # or directly:
-docker build -t insync-docker:dev .
+docker build --platform linux/amd64 -t insync-docker:dev .
 ```
 
 Build against a different Debian release (e.g. trixie):
