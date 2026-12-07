@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# insync-docker — containerized Insync (insync-headless) Google Drive client.
+# insync-container — containerized Insync (insync-headless) Google Drive client.
 #
 # Base: Debian bookworm (slim). Insync ships a single .deb that covers
 # buster -> bookworm/trixie. To move to trixie, change INSYNC_CODENAME below
@@ -16,10 +16,10 @@ ARG INSYNC_CODENAME=bookworm
 # instead of silently installing with an empty/partial keyring.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-LABEL org.opencontainers.image.title="insync-docker" \
+LABEL org.opencontainers.image.title="insync-container" \
       org.opencontainers.image.description="Containerized Insync 3 Headless (Google Drive, OneDrive, Dropbox) sync client for Linux and Linux-based NAS/ZimaOS" \
       org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.source="https://github.com/atmosmaciel/insync-docker"
+      org.opencontainers.image.source="https://github.com/atmosmaciel/insync-container"
 
 # C.UTF-8 keeps the ncurses selective-sync TUI sane.
 ENV LANG=C.UTF-8 \

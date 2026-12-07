@@ -1,6 +1,6 @@
 # Daily Usage & Operations Guide
 
-This guide covers day-to-day commands for operating **insync-docker** once the
+This guide covers day-to-day commands for operating **insync-container** once the
 container is running. If you have not installed the container yet, start with
 the [Server & NAS Installation Guide](installation.md).
 

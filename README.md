@@ -63,7 +63,7 @@ restarts.
 docker run -d --name insync --restart unless-stopped \
   -e PUID=1000 -e PGID=1000 -e TZ=America/Sao_Paulo \
   -v /your/nas/path:/data \
-  ghcr.io/atmosmaciel/insync-docker:latest
+  ghcr.io/atmosmaciel/insync-container:latest
 
 # Then link Google Drive (gd), OneDrive (od), or Dropbox (dx):
 docker exec -it insync insync-authorize -c gd -p /data/gdrive

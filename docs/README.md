@@ -1,6 +1,6 @@
 # Documentation
 
-Operational and setup guides for running **insync-docker** (Insync 3 Headless)
+Operational and setup guides for running **insync-container** (Insync 3 Headless)
 on Linux servers and Linux-based NAS platforms (`linux/amd64`).
 
 - [Server & NAS Installation Guide](installation.md): deploy from published GHCR

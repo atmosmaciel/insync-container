@@ -1,4 +1,4 @@
-# insync-docker - Docker Compose definition for Linux hosts and Linux-based NAS platforms.
+# insync-container - Docker Compose definition for Linux hosts and Linux-based NAS platforms.
 #
 # Supports Linux Docker hosts (linux/amd64) and Linux-based NAS platforms such
 # as ZimaOS, CasaOS, Synology, TrueNAS SCALE, Unraid, and OpenMediaVault.
@@ -12,7 +12,7 @@
 #   3. docker exec -it insync insync-authorize -c gd   # or: make authorize
 services:
   insync:
-    image: ghcr.io/atmosmaciel/insync-docker:latest
+    image: ghcr.io/atmosmaciel/insync-container:latest
     platform: linux/amd64
     # To build locally instead of pulling, comment `image` above and uncomment:
     # build: .
@@ -54,7 +54,7 @@ x-casaos:
     en_us: Sync Google Drive, OneDrive, and Dropbox to your NAS with Insync 3 Headless
   developer: atmosmaciel
   author: atmosmaciel
-  icon: https://raw.githubusercontent.com/atmosmaciel/insync-docker/main/assets/insync.png
+  icon: https://raw.githubusercontent.com/atmosmaciel/insync-container/main/assets/insync.png
   title:
     en_us: Insync
   category: Backup

@@ -1,7 +1,7 @@
-# insync-docker — developer & operator tasks.
+# insync-container — developer & operator tasks.
 # Usage: `make help`
 
-IMAGE     ?= ghcr.io/atmosmaciel/insync-docker
+IMAGE     ?= ghcr.io/atmosmaciel/insync-container
 TAG       ?= latest
 PLATFORM  ?= linux/amd64
 CONTAINER ?= insync
@@ -19,7 +19,7 @@ help: ## Show this help
 
 check-linux: ## Verify host OS is Linux
 	@if [ "$(HOST_OS)" != "Linux" ]; then \
-		echo "ERROR: insync-docker supports Linux hosts only (detected: $(HOST_OS)). macOS and other non-Linux hosts are not supported." >&2; \
+		echo "ERROR: insync-container supports Linux hosts only (detected: $(HOST_OS)). macOS and other non-Linux hosts are not supported." >&2; \
 		exit 1; \
 	fi
 

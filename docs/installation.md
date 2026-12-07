@@ -1,6 +1,6 @@
 # Server & NAS Installation Guide
 
-This guide walks through deploying **insync-docker** on a brand new **Linux
+This guide walks through deploying **insync-container** on a brand new **Linux
 (`x86_64` / `amd64`)** server or Linux-based NAS platform using the pre-built
 images published to GitHub Container Registry (GHCR). You do not need to clone
 this repository or build the image on the target server.
@@ -26,7 +26,7 @@ echo "$GHCR_TOKEN" | docker login ghcr.io -u atmosmaciel --password-stdin
 ## Choosing an Image Tag
 
 Every release cut by `release-please` publishes multiple tags to
-`ghcr.io/atmosmaciel/insync-docker`:
+`ghcr.io/atmosmaciel/insync-container`:
 
 | Tag example | Behavior | Best for |
 |-------------|----------|----------|
@@ -56,7 +56,7 @@ image tag (`:1.0` or `:1.0.0`):
 ```yaml
 services:
   insync:
-    image: ghcr.io/atmosmaciel/insync-docker:1.0
+    image: ghcr.io/atmosmaciel/insync-container:1.0
     platform: linux/amd64
     container_name: insync
     restart: unless-stopped

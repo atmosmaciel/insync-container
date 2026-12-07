@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# entrypoint.sh - insync-docker PID1 logic (invoked through tini).
+# entrypoint.sh - insync-container PID1 logic (invoked through tini).
 #
 # Lifecycle:
 #   1. Apply PUID/PGID to the runtime user and fix ownership of /data.
@@ -185,7 +185,7 @@ run_custom_scripts() {
 main() {
     local insync_ver
     insync_ver="$(insync-headless version 2>/dev/null || echo 'unknown')"
-    log "insync-docker starting (insync-headless=${insync_ver} PUID=${PUID} PGID=${PGID} TZ=${TZ})"
+    log "insync-container starting (insync-headless=${insync_ver} PUID=${PUID} PGID=${PGID} TZ=${TZ})"
 
     setup_user
     run_setup
