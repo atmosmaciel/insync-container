@@ -144,13 +144,22 @@ already-linked accounts (matched with `grep -qwiF`, word-boundary, to avoid
   uses `: "${VAR:=default}"` (only fills unset vars); env always wins. Keep them
   in sync when adding a variable.
 - **Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`,
-  `test:`); update `CHANGELOG.md` under `## [Unreleased]`.
+  `test:`): `release-please` generates `CHANGELOG.md` and semver bumps from
+  commit subjects automatically.
 
 ## CI & release
 
-`.github/workflows/build.yml`: PRs **build only** (validation, no push); pushes to
-`main` and `v*` tags build **and push to GHCR**. `paths-ignore` skips `**.md` and
-`assets/**`. Built for **`linux/amd64` only** because official Insync Headless
-only ships 64-bit x86 Linux packages. Dependabot proposes weekly base-image
-bumps. No network port is exposed; container health is purely the daemon
-answering `insync-headless status`.
+- `.github/workflows/build.yml`: PRs **build only** (validation, no push);
+  pushes to `main`, `v*` tags, manual `workflow_dispatch`, and `workflow_call`
+  invocations from `release-please.yml` build **and push to GHCR**. Built for
+  **`linux/amd64` only** because official Insync Headless only ships 64-bit x86
+  Linux packages.
+- `.github/workflows/release-please.yml`: runs `googleapis/release-please-action@v5`
+  using `release-please-config.json` and `.release-please-manifest.json`
+  (`release-type: simple`). On push to `main`, it maintains a Release PR
+  updating `CHANGELOG.md`; merging that PR creates the `vX.Y.Z` tag and GitHub
+  Release, then invokes `build.yml` via `workflow_call` to publish semver tags
+  (`:X.Y.Z`, `:X.Y`, `:latest`) without requiring a PAT.
+- Dependabot proposes weekly base-image and GitHub Actions bumps. No network
+  port is exposed; container health is purely the daemon answering
+  `insync-headless status`.

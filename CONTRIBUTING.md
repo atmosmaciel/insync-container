@@ -19,7 +19,10 @@ rootfs/                          # files overlaid onto the image at /
     manage-ignore                #   ignore-rules CLI wrapper
     healthcheck.sh               #   container health probe (`insync-headless status`)
   etc/insync-docker/defaults.env # internal defaults sourced by the scripts
-.github/workflows/build.yml      # CI: PR build + GHCR publish on main/tags
+.github/workflows/build.yml      # CI: lint + build (PR), publish to GHCR (main/tags/release)
+.github/workflows/release-please.yml # automated release PRs, CHANGELOG.md, tags, and releases
+release-please-config.json       # release-please configuration (Conventional Commits)
+.release-please-manifest.json    # current released semver tracked by release-please
 ```
 
 The path of a file under `rootfs/` **is** its path inside the image (the
@@ -130,10 +133,18 @@ docker compose config            # validate compose configuration
 - **Conventional Commits** for messages: `feat:`, `fix:`, `chore:`, `docs:`,
   `refactor:`, `test:`.
 
-## Pull requests
+## Pull requests & releases
 
 1. Branch from `main`.
-2. Make the change; run the lint + manual test checklist above.
-3. Update `CHANGELOG.md` under `## [Unreleased]`.
-4. Open the PR: CI builds the image (`linux/amd64`) for validation; merges to
-   `main` and tags `v*` publish to GHCR.
+2. Make the change using Conventional Commits (`feat:`, `fix:`, `chore:`, etc.);
+   run the lint + manual test checklist above.
+3. Open the PR: CI runs `lint` and validates the `linux/amd64` build.
+4. On merge to `main`:
+   - `build.yml` publishes `:latest` to GHCR.
+   - `release-please.yml` opens or updates a Release PR that bumps
+     `.release-please-manifest.json` and updates `CHANGELOG.md` automatically.
+5. Merging the Release PR creates the `vX.Y.Z` tag and GitHub Release, and
+   triggers `build.yml` via `workflow_call` to publish `:X.Y.Z`, `:X.Y`, and
+   `:latest` to GHCR.
+6. To rebuild `:latest` without a code change (for example, after a new
+   `insync-headless` `.deb` release), trigger `build.yml` via `workflow_dispatch`.
