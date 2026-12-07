@@ -6,7 +6,7 @@ to build, run, and test the project locally.
 ## Project layout
 
 ```
-Dockerfile                       # image definition (debian-slim + insync-headless)
+Dockerfile                       # image definition (debian-slim + insync-headless 3.x)
 docker-compose.yml               # Linux/NAS compose (linux/amd64) + x-casaos metadata
 Makefile                         # Linux-enforced dev/operator tasks (run `make help`)
 AGENTS.md                        # guidance for AI coding agents
@@ -14,9 +14,10 @@ rootfs/                          # files overlaid onto the image at /
   usr/local/bin/                 # entrypoint + helper scripts (the real logic)
     entrypoint.sh                #   PID1 lifecycle (via tini)
     lib-insync.sh                #   shared bash helpers (sourced)
-    insync-authorize             #   idempotent account linking
-    manage-sync / manage-ignore  #   selective-sync / ignore TUIs
-    healthcheck.sh               #   container health probe
+    insync-authorize             #   interactive OAuth2 PKCE account linking
+    manage-sync                  #   selective-sync ncurses TUI wrapper
+    manage-ignore                #   ignore-rules CLI wrapper
+    healthcheck.sh               #   container health probe (`insync-headless status`)
   etc/insync-docker/defaults.env # internal defaults sourced by the scripts
 .github/workflows/build.yml      # CI: PR build + GHCR publish on main/tags
 ```
@@ -45,8 +46,9 @@ sudo curl -fsSL -o /usr/local/bin/hadolint \
 sudo chmod +x /usr/local/bin/hadolint
 ```
 
-To test a Google Drive account end-to-end you also need a **paid Insync
-license** and a fresh **auth code** from <https://www.insynchq.com/auth>.
+To test a cloud account end-to-end you also need an **Insync Headless / Server
+subscription** (assign the container Machine ID from `make subscription` at
+<https://www.insynchq.com/dashboard>).
 
 ## Build locally
 
@@ -64,16 +66,17 @@ docker build --platform linux/amd64 -t insync-docker:dev .
 Build against a different Debian release (e.g. trixie):
 
 ```bash
-docker build --build-arg INSYNC_CODENAME=trixie -t insync-docker:trixie .
+docker build --platform linux/amd64 --build-arg INSYNC_CODENAME=trixie -t insync-docker:trixie .
 ```
 
 ## Run locally
 
 ```bash
-cp .env.example .env             # then edit: INSYNC1_USERNAME + fresh INSYNC1_AUTH_CODE
+cp .env.example .env             # adjust PUID/PGID/TZ/DATA_DIR as needed
 make up                          # docker compose up -d
 make logs                        # follow startup
-make status                      # get_status — confirm the account links
+make status                      # insync-headless status
+make authorize                   # interactive OAuth2 PKCE login (gd, od, or dx)
 ```
 
 To run the image you just built (instead of pulling from GHCR), edit
@@ -82,9 +85,10 @@ To run the image you just built (instead of pulling from GHCR), edit
 Useful loops while developing:
 
 ```bash
-make restart                     # recreate the stack (verifies idempotent re-auth)
+make restart                     # recreate the stack (verifies state persistence)
+make accounts                    # list linked cloud accounts
+make subscription                # show subscription status and Machine ID
 make shell                       # root shell inside the container
-make authorize                   # re-run account authorization live
 make down                        # stop and remove
 ```
 
@@ -95,30 +99,34 @@ Run before opening a PR:
 ```bash
 make lint                        # hadolint + shellcheck (skips gracefully if absent)
 bash -n rootfs/usr/local/bin/*   # quick syntax check of all scripts
-docker compose config            # validate compose (needs .env populated)
+docker compose config            # validate compose configuration
 ```
 
 ## Manual test checklist
 
 1. `make build` succeeds; `make lint` is clean.
-2. `make up` with a valid `.env` → logs show: PUID/PGID setup, temporary daemon
-   ready, account linked **once**, foreground daemon takes over.
-3. `make status` reports the account as linked/syncing; files appear in
-   `./data/<email>/`.
-4. `docker inspect --format '{{.State.Health.Status}}' insync` → `healthy`.
-5. `make restart` → the account is **not** re-authorized (idempotency holds);
-   sync resumes from the persisted state in `./data/.config/Insync`.
-6. `make manage-sync` / `make manage-ignore` open the ncurses TUIs.
+2. `make up` starts cleanly -> logs show: `insync-headless` version, PUID/PGID
+   setup, temporary daemon ready, proxy config, account check, foreground daemon
+   takes over.
+3. `docker inspect --format '{{.State.Health.Status}}' insync` -> `healthy`.
+4. `make authorize` (or `make authorize ARGS="-c gd -p /data/gdrive"`) displays
+   the OAuth2 PKCE URL, accepts the browser auth code, and links the account.
+5. `make accounts` and `make status` report the linked account; files appear in
+   `./data/<folder>/`.
+6. `make restart` -> the account remains linked from persisted state in
+   `./data/.config/Insync-headless` without re-authorization.
+7. `make manage-sync` opens the selective-sync TUI and
+   `make manage-ignore ARGS="list"` lists ignore rules.
 
 ## Coding conventions
 
 - **Bash:** `#!/usr/bin/env bash`, `set -euo pipefail`, quote expansions, keep
   shared logic in `lib-insync.sh`. Scripts must pass `shellcheck -x`.
-- **Never log secrets** (auth codes, proxy passwords). Use `require_var` to
+- **Never log secrets** (proxy passwords, auth codes). Use `require_var` to
   validate inputs without echoing them.
 - **Run insync-headless as the unprivileged user** via `run_as_insync` (gosu);
   only privileged setup (usermod/chown) runs as root.
-- **Keep changes idempotent** — the entrypoint runs on every container start.
+- **Keep changes idempotent:** the entrypoint runs on every container start.
 - **Conventional Commits** for messages: `feat:`, `fix:`, `chore:`, `docs:`,
   `refactor:`, `test:`.
 
@@ -127,5 +135,5 @@ docker compose config            # validate compose (needs .env populated)
 1. Branch from `main`.
 2. Make the change; run the lint + manual test checklist above.
 3. Update `CHANGELOG.md` under `## [Unreleased]`.
-4. Open the PR — CI builds the image (amd64) for validation; merges to `main`
-   and tags `v*` publish to GHCR.
+4. Open the PR: CI builds the image (`linux/amd64`) for validation; merges to
+   `main` and tags `v*` publish to GHCR.
