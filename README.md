@@ -1,11 +1,10 @@
-# insync-docker
+# insync-container
 
 Run [Insync](https://www.insynchq.com/) (the Google Drive sync client) in a
-container: secure, reproducible, and easy to maintain. Built exclusively for
-**Linux (`linux/amd64`)** hosts and Linux-based NAS platforms, with first-class
+container: secure, reproducible, and easy to maintain. Built exclusively for **Linux (`linux/amd64`)** hosts and
+Linux-based NAS platforms, with first-class
 support for **[ZimaOS](https://www.zimaspace.com/zimaos)**, CasaOS, and other
-Linux NAS environments (Synology, TrueNAS SCALE, Unraid, OpenMediaVault).
-**macOS is not supported.**
+Linux NAS environments (Synology, TrueNAS SCALE, Unraid, OpenMediaVault). **macOS is not supported.**
 
 This is a modern, from-scratch rewrite inspired by the now-unmaintained
 [`tiredofit/docker-insync`](https://github.com/tiredofit/docker-insync) and
