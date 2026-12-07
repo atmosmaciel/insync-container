@@ -73,18 +73,18 @@ ZimaOS can run any Compose app:
 
 ## Configuration
 
-| Variable            | Required | Default      | Description                                                        |
-| ------------------- | -------- | ------------ | ------------------------------------------------------------------ |
-| `PUID`              | no       | `1000`       | User ID that owns synced files (match your NAS user).              |
-| `PGID`              | no       | `1000`       | Group ID that owns synced files.                                   |
-| `TZ`                | no       | `Etc/UTC`    | Timezone, e.g. `America/Sao_Paulo`.                                |
-| `INSYNC1_USERNAME`  | **yes**  | —            | Primary Google Drive account email.                                |
-| `INSYNC1_AUTH_CODE` | first run| —            | One-time code from the auth URL. Optional once the account links.  |
-| `INSYNC1_DOWNLOAD`  | no       | `link`       | Doc export: `link` (.gdoc) \| `ms-office` \| `open-document`.      |
-| `INSYNC<N>_*`       | no       | —            | Additional accounts, numbered contiguously from 1.                 |
-| `PROXY_MODE`        | no       | `NONE`       | `NONE` \| `HTTP` \| `SOCKS4` \| `SOCKS5`.                           |
-| `PROXY_HOST`/`PORT` | if proxy | —            | Proxy host and port.                                               |
-| `PROXY_USER`/`PASS` | no       | —            | Proxy credentials.                                                 |
+| Variable            | Required  | Default   | Description                                                       |
+|---------------------|-----------|-----------|-------------------------------------------------------------------|
+| `PUID`              | no        | `1000`    | User ID that owns synced files (match your NAS user).             |
+| `PGID`              | no        | `1000`    | Group ID that owns synced files.                                  |
+| `TZ`                | no        | `Etc/UTC` | Timezone, e.g. `America/Sao_Paulo`.                               |
+| `INSYNC1_USERNAME`  | **yes**   | —         | Primary Google Drive account email.                               |
+| `INSYNC1_AUTH_CODE` | first run | —         | One-time code from the auth URL. Optional once the account links. |
+| `INSYNC1_DOWNLOAD`  | no        | `link`    | Doc export: `link` (.gdoc) \| `ms-office` \| `open-document`.     |
+| `INSYNC<N>_*`       | no        | —         | Additional accounts, numbered contiguously from 1.                |
+| `PROXY_MODE`        | no        | `NONE`    | `NONE` \| `HTTP` \| `SOCKS4` \| `SOCKS5`.                         |
+| `PROXY_HOST`/`PORT` | if proxy  | —         | Proxy host and port.                                              |
+| `PROXY_USER`/`PASS` | no        | —         | Proxy credentials.                                                |
 
 Multiple accounts must be **contiguous** starting at `1` (the authorizer stops
 at the first missing `INSYNC<N>_USERNAME`). When adding `INSYNC2_*` etc. via
@@ -95,7 +95,7 @@ Compose, also declare them in the `environment:` block of `docker-compose.yml`.
 A `Makefile` wraps the common operations (`make help` lists them all):
 
 | Command              | What it does                                            |
-| -------------------- | ------------------------------------------------------- |
+|----------------------|---------------------------------------------------------|
 | `make build`         | Build the image locally.                                |
 | `make up` / `down`   | Start / stop the Compose stack.                         |
 | `make logs`          | Follow logs.                                            |
