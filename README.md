@@ -1,135 +1,168 @@
-# insync-docker
+# insync-container
 
-Run [Insync](https://www.insynchq.com/) (the Google Drive sync client) in a
-container — secure, reproducible, and easy to maintain. Built to run anywhere
-Docker runs, with first-class support for **[ZimaOS](https://www.zimaspace.com/zimaos)**
-and other CasaOS-based NAS platforms.
+Run [Insync 3 Headless](https://www.insynchq.com/headless-for-linux) (sync client
+for Google Drive, OneDrive, and Dropbox) in a container: secure, reproducible,
+and easy to maintain. Built exclusively for **Linux (`linux/amd64`)** hosts and
+Linux-based NAS platforms, with first-class support for
+**[ZimaOS](https://www.zimaspace.com/zimaos)**, CasaOS, and other Linux NAS
+environments (Synology, TrueNAS SCALE, Unraid, OpenMediaVault).
+**macOS is not supported.**
 
 This is a modern, from-scratch rewrite inspired by the now-unmaintained
 [`tiredofit/docker-insync`](https://github.com/tiredofit/docker-insync) and
 [`oneguynick/insync`](https://github.com/oneguynick/insync) projects. It uses
-the current Insync APT repository, runs as a non-root user, and keeps all logic
-in a small, auditable set of shell scripts.
+the official Insync 3 Headless APT repository (`apt.insync.io`), runs as a
+non-root user, and keeps all logic in a small, auditable set of shell scripts.
 
 ## Features
 
-- **Current Insync** installed from the official `apt.insync.io` repo (keyring
+- **Insync 3 Headless** installed from the official `apt.insync.io` repo (keyring
   with `signed-by`, not the deprecated `apt-key`).
-- **Non-root** runtime user with configurable `PUID`/`PGID` — synced files are
-  owned by your NAS user.
-- **Multiple accounts** via numbered env vars (`INSYNC1_*`, `INSYNC2_*`, …).
-- **Idempotent authorization** — an already-linked account is never re-linked,
-  so restarts are safe.
+- **Multi-cloud support** for Google Drive (`gd`), OneDrive (`od`), and Dropbox
+  (`dx`) with multiple accounts.
+- **Non-root** runtime user with configurable `PUID`/`PGID` so synced files are
+  owned by your Linux/NAS user.
+- **Interactive OAuth2 PKCE linking** via `make authorize` (idempotent when
+  account slots are declared via `INSYNC<N>_*`).
 - **`tini` as PID1** for correct signal handling and process reaping. No s6,
   no third-party base image.
-- **Healthcheck** based on the Insync daemon status.
+- **Healthcheck** based on `insync-headless status`.
 - **ZimaOS/CasaOS app-store metadata** baked into `docker-compose.yml`.
 
 ## Prerequisites
 
-- A **paid Insync license** linked to your Google account.
-- An **auth code** from <https://www.insynchq.com/auth>. It expires quickly —
-  generate it right before the first start.
+- A **Linux** host (`x86_64` / `amd64`) running Docker Engine (or a Linux-based
+  NAS platform). Official Insync Headless builds support 64-bit x86 Linux only;
+  macOS is not supported.
+- An **Insync Headless / Server subscription** (assign your container's Machine
+  ID from `make subscription` at <https://www.insynchq.com/dashboard>).
 
 ## Quick start (Docker Compose)
 
 ```bash
 cp .env.example .env
-# Edit .env: set INSYNC1_USERNAME and a fresh INSYNC1_AUTH_CODE
+# Edit .env: adjust PUID/PGID/TZ/DATA_DIR (and optional INSYNC1_* hints)
 docker compose up -d
 docker compose logs -f
+
+# Link your cloud account interactively (OAuth2 PKCE)
+make authorize
+# Or specify cloud and target folder directly:
+docker exec -it insync insync-authorize -c gd -p /data/gdrive -e LINK
 ```
 
-Synced files land in `./data/<your-email>/`; Insync's own state lives in
-`./data/.config/Insync`. Keep that volume and you never need to re-authorize.
+Insync 3 Headless prints an OAuth2 login URL and prompts for the authorization
+code returned in your browser. Once linked, Insync's persistent state lives in
+`./data/.config/Insync-headless` and synced files land in `./data/<folder>/`.
+Keep the `/data` volume and you will not need to re-authorize on container
+restarts.
 
 ### Or with `docker run`
 
 ```bash
 docker run -d --name insync --restart unless-stopped \
   -e PUID=1000 -e PGID=1000 -e TZ=America/Sao_Paulo \
-  -e INSYNC1_USERNAME=user@gmail.com \
-  -e INSYNC1_AUTH_CODE=PASTE_FRESH_CODE \
-  -e INSYNC1_DOWNLOAD=link \
   -v /your/nas/path:/data \
   ghcr.io/atmosmaciel/insync-docker:latest
+
+# Then link Google Drive (gd), OneDrive (od), or Dropbox (dx):
+docker exec -it insync insync-authorize -c gd -p /data/gdrive
 ```
 
 ## Installing on ZimaOS
 
 ZimaOS can run any Compose app:
 
-1. In the ZimaOS dashboard open the **App Store → Install a customized app**
+1. In the ZimaOS dashboard open the **App Store -> Install a customized app**
    (the `+` / custom-install option).
 2. Paste the contents of [`docker-compose.yml`](docker-compose.yml).
-3. Set the environment values for your account (`INSYNC1_USERNAME`,
-   `INSYNC1_AUTH_CODE`) and adjust `PUID`/`PGID`/`TZ` and the `/data` volume to
-   point at your NAS storage (e.g. `/DATA/AppData/insync`).
+3. Adjust `PUID`/`PGID`/`TZ` and map `/data` to persistent NAS storage
+   (e.g. `/DATA/AppData/insync`).
 4. Deploy. Thanks to the `x-casaos` block, the app shows up with its icon and
    field descriptions.
+5. Open a terminal into the container (`docker exec -it insync insync-authorize`)
+   to complete the interactive OAuth2 PKCE login and link your account(s).
+6. Run `docker exec insync gosu insync insync-headless subscription show` to get
+   the Machine ID and assign your Insync Server subscription if required.
 
-> **Note:** Zima hardware is x86 (`amd64`), which is what the published image
-> targets.
+> **Note:** Zima hardware is x86 (`amd64`), which matches the published
+> `linux/amd64` image and official Insync Headless Linux packages.
 
 ## Configuration
 
-| Variable            | Required  | Default   | Description                                                       |
-|---------------------|-----------|-----------|-------------------------------------------------------------------|
-| `PUID`              | no        | `1000`    | User ID that owns synced files (match your NAS user).             |
-| `PGID`              | no        | `1000`    | Group ID that owns synced files.                                  |
-| `TZ`                | no        | `Etc/UTC` | Timezone, e.g. `America/Sao_Paulo`.                               |
-| `INSYNC1_USERNAME`  | **yes**   | —         | Primary Google Drive account email.                               |
-| `INSYNC1_AUTH_CODE` | first run | —         | One-time code from the auth URL. Optional once the account links. |
-| `INSYNC1_DOWNLOAD`  | no        | `link`    | Doc export: `link` (.gdoc) \| `ms-office` \| `open-document`.     |
-| `INSYNC<N>_*`       | no        | —         | Additional accounts, numbered contiguously from 1.                |
-| `PROXY_MODE`        | no        | `NONE`    | `NONE` \| `HTTP` \| `SOCKS4` \| `SOCKS5`.                         |
-| `PROXY_HOST`/`PORT` | if proxy  | —         | Proxy host and port.                                              |
-| `PROXY_USER`/`PASS` | no        | —         | Proxy credentials.                                                |
+| Variable             | Required | Default         | Description                                                                    |
+|----------------------|----------|-----------------|--------------------------------------------------------------------------------|
+| `PUID`               | no       | `1000`          | User ID that owns synced files (match your Linux/NAS user).                    |
+| `PGID`               | no       | `1000`          | Group ID that owns synced files.                                               |
+| `TZ`                 | no       | `Etc/UTC`       | Timezone, e.g. `America/Sao_Paulo`.                                            |
+| `INSYNC_CLOUD`       | no       | `gd`            | Default cloud provider: `gd` (Google Drive) \| `od` (OneDrive) \| `dx` (Dropbox). |
+| `DOWNLOAD`           | no       | `LINK`          | Google Docs export (`gd` only): `LINK` \| `MS_OFFICE` \| `OPEN_DOCUMENT`.      |
+| `INSYNC<N>_USERNAME` | no       | (none)          | Optional account email hint for idempotent `make authorize` (1..N contiguous). |
+| `INSYNC<N>_CLOUD`    | no       | `gd`            | Cloud provider for account `#N`: `gd` \| `od` \| `dx`.                         |
+| `INSYNC<N>_PATH`     | no       | `/data/<email>` | Local sync path inside `/data` for account `#N`.                               |
+| `INSYNC<N>_DOWNLOAD` | no       | `LINK`          | Google Docs export option for account `#N` (`gd` only).                        |
+| `PROXY_MODE`         | no       | `NONE`          | `NONE` \| `SYSTEM` \| `HTTP` \| `HTTPS` \| `SOCKS4` \| `SOCKS5`.               |
+| `PROXY_HOST`/`PORT`  | if proxy | (none)          | Proxy host and port (used for `HTTP`/`HTTPS`/`SOCKS4`/`SOCKS5`).               |
+| `PROXY_USER`/`PASS`  | no       | (none)          | Optional proxy credentials.                                                    |
 
-Multiple accounts must be **contiguous** starting at `1` (the authorizer stops
-at the first missing `INSYNC<N>_USERNAME`). When adding `INSYNC2_*` etc. via
-Compose, also declare them in the `environment:` block of `docker-compose.yml`.
+When using numbered account slots (`INSYNC1_*`, `INSYNC2_*`, ...), keep them
+**contiguous** starting at `1` (the authorizer stops at the first missing
+`INSYNC<N>_USERNAME`).
 
 ## Maintenance
 
-A `Makefile` wraps the common operations (`make help` lists them all):
+A `Makefile` wraps the common operations (`make help` lists them all). All
+operational targets verify that the host OS is Linux (`check-linux`):
 
-| Command              | What it does                                            |
-|----------------------|---------------------------------------------------------|
-| `make build`         | Build the image locally.                                |
-| `make up` / `down`   | Start / stop the Compose stack.                         |
-| `make logs`          | Follow logs.                                            |
-| `make status`        | Show Insync sync status (`get_status`).                 |
-| `make authorize`     | Re-run idempotent account authorization (live).         |
-| `make shell`         | Root shell in the container.                            |
-| `make manage-sync`   | Selective-sync TUI (`ARGS=email` to target an account). |
-| `make manage-ignore` | Ignore-list TUI.                                        |
-| `make lint`          | hadolint + shellcheck (if installed).                   |
+| Command              | What it does                                                        |
+|----------------------|---------------------------------------------------------------------|
+| `make check-linux`   | Verify the host OS is Linux.                                        |
+| `make build`         | Build the image locally (`linux/amd64`).                            |
+| `make up` / `down`   | Start / stop the Compose stack.                                     |
+| `make logs`          | Follow logs.                                                        |
+| `make status`        | Show Insync sync status (`insync-headless status`).                 |
+| `make accounts`      | List linked cloud accounts (`insync-headless account list`).        |
+| `make subscription`  | Show subscription status and Machine ID.                            |
+| `make authorize`     | Interactively link accounts (`ARGS="-c gd|od|dx -p /data/..."`).    |
+| `make shell`         | Root shell in the container.                                        |
+| `make manage-sync`   | Selective-sync TUI (`ARGS="-a email -c gd"`).                       |
+| `make manage-ignore` | Ignore rules CLI (`ARGS="-a email -c gd list"`).                    |
+| `make lint`          | hadolint + shellcheck (if installed).                               |
 
-### Selective sync / ignore lists
+### Selective sync / ignore rules
 
 ```bash
-make manage-sync     # or: docker exec -it insync manage-sync
-make manage-ignore   # or: docker exec -it insync manage-ignore
+# Selective sync ncurses TUI:
+make manage-sync ARGS="-a user@gmail.com -c gd"
+# or: docker exec -it insync manage-sync -a user@gmail.com -c gd
+
+# Ignore rules CLI (list / add / clear):
+make manage-ignore ARGS="-a user@gmail.com -c gd list"
+make manage-ignore ARGS="-a user@gmail.com -c gd add '*.tmp' node_modules"
 ```
 
 ## Troubleshooting
 
-- **Account not linking / "auth code expired":** auth codes are single-use and
-  short-lived. Generate a fresh one at <https://www.insynchq.com/auth>, update
-  `INSYNC<N>_AUTH_CODE`, then `make authorize` (or recreate the container).
-- **Permission errors on synced files:** set `PUID`/`PGID` to your NAS user and
-  recreate; the entrypoint re-owns `/data` when they change.
+- **"requires an interactive terminal" during authorization:** Insync 3 Headless
+  uses OAuth2 PKCE, which requires an interactive TTY (`docker exec -it`). Run
+  `make authorize` or `docker exec -it insync insync-authorize -c gd`.
+- **Subscription / Machine ID:** run `make subscription` to inspect the Machine
+  ID and assign it to your subscription at <https://www.insynchq.com/dashboard>,
+  then run `docker exec insync gosu insync insync-headless subscription refresh`.
+- **Permission errors on synced files:** set `PUID`/`PGID` to your Linux/NAS
+  user and recreate; the entrypoint re-owns `/data` when they change.
 - **Moving to Debian trixie:** rebuild with
-  `docker build --build-arg INSYNC_CODENAME=trixie .` and the matching base tag.
+  `docker build --platform linux/amd64 --build-arg INSYNC_CODENAME=trixie .`
+  and the matching base tag.
 
 ## How it works
 
 `tini` is PID1 and runs `entrypoint.sh`, which: applies `PUID`/`PGID` and fixes
-`/data` ownership → validates config → sets the proxy → starts a temporary
-daemon (waiting via status polling, not a fixed sleep) → authorizes accounts
-idempotently → enables autostart → stops the temporary daemon → `exec`s the
-foreground daemon (`insync-headless start --no-daemon`) as the runtime user.
+`/data` ownership -> starts a temporary daemon (waiting via `status` polling,
+not a fixed sleep) -> configures the proxy via `set-proxy` -> reports linked
+account status via `account list` -> stops the temporary daemon -> runs optional
+`/custom-scripts/*.sh` hooks -> `exec`s the foreground daemon
+(`insync-headless start --no-daemon`) as the runtime user.
 See [`rootfs/usr/local/bin/`](rootfs/usr/local/bin/).
 
 ## Contributing
@@ -139,5 +172,5 @@ Build instructions, the local dev workflow, and the test checklist live in
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Insync itself is proprietary and requires a
+MIT (see [LICENSE](LICENSE)). Insync itself is proprietary and requires a
 license; this project only packages the official `insync-headless` client.

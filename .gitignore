@@ -2,8 +2,8 @@
 .env
 data/
 **/.config/Insync/
+**/.config/Insync-headless/
 
-# Editor / OS noise
+# Editor noise
 .vscode/
 .idea/
-.DS_Store

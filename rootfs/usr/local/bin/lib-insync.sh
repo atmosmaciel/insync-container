@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lib-insync.sh — shared helpers for insync-docker scripts.
+# lib-insync.sh - shared helpers for insync-docker scripts.
 # Sourced, not executed. Keep it side-effect free beyond defining functions
 # and loading defaults.
 #
@@ -13,7 +13,7 @@ if [[ -f /etc/insync-docker/defaults.env ]]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Logging — structured single-line records: [insync-docker] <ts> <LEVEL> <msg>
+# Logging - structured single-line records: [insync-docker] <ts> <LEVEL> <msg>
 # Goes to stderr so it never pollutes command substitution of helpers.
 # ---------------------------------------------------------------------------
 _log() {
@@ -32,7 +32,7 @@ die() {
 
 # require_var VAR_NAME "human description"
 # Fails if the named variable is unset or empty. Never echoes the value
-# (these may hold auth codes / credentials).
+# (these may hold credentials).
 require_var() {
     local name="$1" desc="${2:-}"
     if [[ -z "${!name:-}" ]]; then
@@ -40,19 +40,47 @@ require_var() {
     fi
 }
 
-# run_as_insync CMD... — run a command as the unprivileged runtime user.
+# validate_cloud CLOUD -> prints normalized gd | od | dx or aborts.
+validate_cloud() {
+    local cloud="${1,,}"
+    case "${cloud}" in
+        gd|od|dx)
+            printf '%s\n' "${cloud}"
+            ;;
+        *)
+            die "Unknown cloud provider '${1}' (expected gd|od|dx)"
+            ;;
+    esac
+}
+
+# normalize_export_option OPT -> prints LINK | MS_OFFICE | OPEN_DOCUMENT or aborts.
+# Accepts both Insync 3 uppercase values and legacy lowercase/hyphenated forms.
+normalize_export_option() {
+    local raw="${1^^}"
+    raw="${raw//-/_}"
+    case "${raw}" in
+        LINK|MS_OFFICE|OPEN_DOCUMENT)
+            printf '%s\n' "${raw}"
+            ;;
+        *)
+            die "Unknown export option '${1}' (expected LINK|MS_OFFICE|OPEN_DOCUMENT)"
+            ;;
+    esac
+}
+
+# run_as_insync CMD... - run a command as the unprivileged runtime user.
 run_as_insync() {
     gosu "${INSYNC_USER}" "$@"
 }
 
-# insync_status — print current daemon status (as the runtime user).
+# insync_status - print current daemon status (as the runtime user).
 # Returns the insync-headless exit code; output captured by callers.
 insync_status() {
-    run_as_insync insync-headless get_status 2>/dev/null
+    run_as_insync insync-headless status 2>/dev/null
 }
 
 # wait_for_daemon [timeout_seconds]
-# Polls get_status until the daemon responds or the timeout elapses.
+# Polls `insync-headless status` until the daemon responds or timeout elapses.
 # Returns 0 on success, 1 on timeout. Avoids brittle fixed sleeps.
 wait_for_daemon() {
     local timeout="${1:-${INSYNC_DAEMON_TIMEOUT:-60}}"

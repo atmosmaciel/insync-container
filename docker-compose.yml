@@ -1,16 +1,19 @@
-# insync-docker — universal Docker Compose definition.
+# insync-docker - Docker Compose definition for Linux hosts and Linux-based NAS platforms.
 #
-# Works on any Docker host. The x-casaos block at the bottom adds metadata so
+# Supports Linux Docker hosts (linux/amd64) and Linux-based NAS platforms such
+# as ZimaOS, CasaOS, Synology, TrueNAS SCALE, Unraid, and OpenMediaVault.
+# macOS is not supported. The x-casaos block at the bottom adds metadata so
 # the service shows up nicely in the ZimaOS / CasaOS app store; non-CasaOS
 # engines simply ignore it.
 #
 # Quick start:
-#   1. cp .env.example .env  and fill in INSYNC1_USERNAME / INSYNC1_AUTH_CODE
-#      (fresh code from https://www.insynchq.com/auth).
+#   1. cp .env.example .env  (adjust PUID/PGID/TZ/DATA_DIR and optional accounts)
 #   2. docker compose up -d
+#   3. docker exec -it insync insync-authorize -c gd   # or: make authorize
 services:
   insync:
     image: ghcr.io/atmosmaciel/insync-docker:latest
+    platform: linux/amd64
     # To build locally instead of pulling, comment `image` above and uncomment:
     # build: .
     container_name: insync
@@ -19,10 +22,15 @@ services:
       PUID: ${PUID:-1000}
       PGID: ${PGID:-1000}
       TZ: ${TZ:-Etc/UTC}
-      # Primary account (required). Add INSYNC2_*, INSYNC3_* ... for more.
-      INSYNC1_USERNAME: ${INSYNC1_USERNAME:?set INSYNC1_USERNAME in .env}
-      INSYNC1_AUTH_CODE: ${INSYNC1_AUTH_CODE:-}
-      INSYNC1_DOWNLOAD: ${INSYNC1_DOWNLOAD:-link}
+      # Default cloud provider (gd=Google Drive | od=OneDrive | dx=Dropbox)
+      # and Google Docs export option (LINK | MS_OFFICE | OPEN_DOCUMENT).
+      INSYNC_CLOUD: ${INSYNC_CLOUD:-gd}
+      DOWNLOAD: ${DOWNLOAD:-LINK}
+      # Optional pre-declared account hints for idempotent `make authorize`.
+      # Add INSYNC2_*, INSYNC3_* ... for additional accounts.
+      INSYNC1_USERNAME: ${INSYNC1_USERNAME:-}
+      INSYNC1_CLOUD: ${INSYNC1_CLOUD:-gd}
+      INSYNC1_DOWNLOAD: ${INSYNC1_DOWNLOAD:-LINK}
     volumes:
       - ${DATA_DIR:-./data}:/data
     healthcheck:
@@ -38,12 +46,12 @@ x-casaos:
   main: insync
   description:
     en_us: >-
-      Insync (insync-headless) Google Drive sync client, containerized for NAS
-      and ZimaOS. Syncs one or more Google Drive accounts to a local folder.
-      Requires a paid Insync license and an auth code from
-      https://www.insynchq.com/auth.
+      Insync 3 Headless sync client for Google Drive, OneDrive, and Dropbox,
+      containerized for Linux and Linux-based NAS platforms (ZimaOS/CasaOS).
+      Start the container, then link accounts interactively via
+      `docker exec -it insync insync-authorize`.
   tagline:
-    en_us: Sync Google Drive to your NAS with Insync
+    en_us: Sync Google Drive, OneDrive, and Dropbox to your NAS with Insync 3 Headless
   developer: atmosmaciel
   author: atmosmaciel
   icon: https://raw.githubusercontent.com/atmosmaciel/insync-docker/main/assets/insync.png
@@ -62,16 +70,22 @@ x-casaos:
     - container: TZ
       description:
         en_us: Timezone, e.g. America/Sao_Paulo.
+    - container: INSYNC_CLOUD
+      description:
+        en_us: Default cloud provider - gd (Google Drive) | od (OneDrive) | dx (Dropbox).
+    - container: DOWNLOAD
+      description:
+        en_us: Google Docs export option (gd only) - LINK | MS_OFFICE | OPEN_DOCUMENT.
     - container: INSYNC1_USERNAME
       description:
-        en_us: Google Drive account email, e.g. user@gmail.com.
-    - container: INSYNC1_AUTH_CODE
+        en_us: Optional primary account email hint for idempotent `insync-authorize`.
+    - container: INSYNC1_CLOUD
       description:
-        en_us: One-time auth code from https://www.insynchq.com/auth (expires quickly).
+        en_us: Cloud provider for account #1 - gd | od | dx.
     - container: INSYNC1_DOWNLOAD
       description:
-        en_us: How to export Google docs — link | ms-office | open-document.
+        en_us: Export option for account #1 (gd only) - LINK | MS_OFFICE | OPEN_DOCUMENT.
   volumes:
     - container: /data
       description:
-        en_us: Insync config and all synced files. Map to persistent NAS storage.
+        en_us: Insync 3 Headless config (.config/Insync-headless) and all synced files.

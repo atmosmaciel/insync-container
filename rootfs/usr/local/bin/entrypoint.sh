@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# entrypoint.sh — insync-docker PID1 logic (invoked through tini).
+# entrypoint.sh - insync-docker PID1 logic (invoked through tini).
 #
 # Lifecycle:
 #   1. Apply PUID/PGID to the runtime user and fix ownership of /data.
-#   2. Validate that at least one account is configured.
-#   3. Configure the proxy.
-#   4. Start a temporary daemon, wait for readiness (polling, not a fixed sleep),
-#      authorize accounts idempotently, enable autostart, stop it cleanly.
+#   2. Start a temporary daemon and wait for readiness (polling `status`).
+#   3. Configure the proxy and report account link status (Insync 3 Headless
+#      uses interactive OAuth2 PKCE via `insync-authorize` for first-time link).
+#   4. Stop the temporary daemon cleanly.
 #   5. Run optional custom hooks.
 #   6. exec the long-running foreground daemon as the runtime user (becomes PID1
 #      under tini, so signals and reaping are handled correctly).
@@ -16,7 +16,7 @@ set -euo pipefail
 source /usr/local/bin/lib-insync.sh
 
 # ---------------------------------------------------------------------------
-# 1. Runtime user + data ownership (NAS/ZimaOS friendly).
+# 1. Runtime user + data ownership (Linux/NAS friendly).
 # ---------------------------------------------------------------------------
 setup_user() {
     # Fail fast on non-numeric ids; otherwise usermod/chown would abort later
@@ -37,41 +37,87 @@ setup_user() {
         usermod -o -u "${PUID}" "${INSYNC_USER}"
     fi
 
-    mkdir -p "${INSYNC_DATA}/.config/Insync"
-    # Only chown when ownership is wrong — recursive chown of a large synced
-    # tree on every start would be needlessly expensive.
+    mkdir -p "${INSYNC_DATA}/.config/Insync-headless"
+    # Only recursive-chown when /data ownership is wrong; a recursive chown of
+    # a large synced NAS tree on every start would be needlessly expensive.
     local data_owner
     data_owner="$(stat -c '%u' "${INSYNC_DATA}")"
     if [[ "${data_owner}" != "${PUID}" ]]; then
         log "Fixing ownership of ${INSYNC_DATA} -> ${PUID}:${PGID}"
         chown -R "${PUID}:${PGID}" "${INSYNC_DATA}"
+    else
+        chown "${PUID}:${PGID}" "${INSYNC_DATA}/.config" "${INSYNC_DATA}/.config/Insync-headless"
     fi
 }
 
 # ---------------------------------------------------------------------------
-# 3. Proxy configuration.
+# 2. Proxy configuration (Insync 3 Headless `set-proxy` syntax).
 # ---------------------------------------------------------------------------
 configure_proxy() {
     local mode="${PROXY_MODE^^}"
     case "${mode}" in
-        NONE|SYSTEM|"")
-            run_as_insync insync-headless set_proxy NONE >/dev/null 2>&1 || true
+        NONE|"")
+            run_as_insync insync-headless set-proxy NONE >/dev/null 2>&1 || true
             ;;
-        HTTP|SOCKS4|SOCKS5)
+        SYSTEM)
+            run_as_insync insync-headless set-proxy SYSTEM >/dev/null 2>&1 || true
+            ;;
+        HTTP|HTTPS|SOCKS4|SOCKS5)
             require_var PROXY_HOST "proxy hostname"
             require_var PROXY_PORT "proxy port"
-            log "Configuring ${mode} proxy ${PROXY_HOST}:${PROXY_PORT}"
+            log "Configuring MANUAL ${mode} proxy ${PROXY_HOST}:${PROXY_PORT}"
             # NOTE: insync-headless only accepts proxy credentials as CLI args,
             # so PROXY_PASS is briefly visible in this process's cmdline. There
             # is no stdin/file alternative in the client. We never log it.
-            run_as_insync insync-headless set_proxy \
-                "${mode}" "${PROXY_HOST}" "${PROXY_PORT}" \
-                "${PROXY_USER:-}" "${PROXY_PASS:-}"
+            if [[ -n "${PROXY_USER:-}" ]]; then
+                run_as_insync insync-headless set-proxy \
+                    MANUAL "${mode}" "${PROXY_HOST}" "${PROXY_PORT}" \
+                    "${PROXY_USER}" "${PROXY_PASS:-}"
+            else
+                run_as_insync insync-headless set-proxy \
+                    MANUAL "${mode}" "${PROXY_HOST}" "${PROXY_PORT}"
+            fi
             ;;
         *)
-            die "Unknown PROXY_MODE '${PROXY_MODE}' (expected NONE|HTTP|SOCKS4|SOCKS5)"
+            die "Unknown PROXY_MODE '${PROXY_MODE}' (expected NONE|SYSTEM|HTTP|HTTPS|SOCKS4|SOCKS5)"
             ;;
     esac
+}
+
+# ---------------------------------------------------------------------------
+# 3. Account status check (non-blocking; linking is interactive PKCE in v3).
+# ---------------------------------------------------------------------------
+report_accounts() {
+    local linked_accounts
+    linked_accounts="$(run_as_insync insync-headless account list 2>/dev/null || true)"
+
+    if [[ -z "${linked_accounts}" || "${linked_accounts}" == *"No accounts added yet"* ]]; then
+        log_warn "No cloud accounts are linked yet."
+        log_warn "Run interactive OAuth2 authorization once the container is up:"
+        log_warn "  make authorize   (or: docker exec -it insync insync-authorize -c gd)"
+        return 0
+    fi
+
+    # If numbered INSYNC<N>_USERNAME hints are provided, warn about any slot
+    # that is not linked yet so the operator knows to run `make authorize`.
+    local i=1 username_var username
+    local unlinked=()
+    while true; do
+        username_var="INSYNC${i}_USERNAME"
+        username="${!username_var:-}"
+        [[ -z "${username}" ]] && break
+        if ! grep -qwiF -- "${username}" <<<"${linked_accounts}"; then
+            unlinked+=("${username}")
+        fi
+        i=$(( i + 1 ))
+    done
+
+    if (( ${#unlinked[@]} > 0 )); then
+        log_warn "Configured account(s) not linked yet: ${unlinked[*]}"
+        log_warn "Run: make authorize   (or: docker exec -it insync insync-authorize)"
+    else
+        log "Linked accounts detected in persistent state"
+    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -91,11 +137,7 @@ run_setup() {
     fi
 
     configure_proxy
-    # insync-authorize orchestrates as root but runs every insync-headless call
-    # through gosu, so all account state stays owned by the runtime user. This
-    # matches how `make authorize` / `docker exec` invoke it (also as root).
-    insync-authorize
-    run_as_insync insync-headless set_autostart yes >/dev/null 2>&1 || true
+    report_accounts
 
     log "Stopping temporary daemon"
     trap - EXIT
@@ -103,7 +145,7 @@ run_setup() {
     # Wait until the daemon stops answering, then a short grace so the kernel
     # fully releases its socket/lock before the foreground daemon binds it.
     local waited=0
-    while run_as_insync insync-headless get_status >/dev/null 2>&1; do
+    while run_as_insync insync-headless status >/dev/null 2>&1; do
         if (( waited >= 10 )); then
             log_warn "Temporary daemon still responding after ${waited}s; proceeding"
             break
@@ -123,7 +165,7 @@ run_custom_scripts() {
     for script in "${CUSTOM_SCRIPTS_DIR}"/*.sh; do
         [[ -e "${script}" ]] || continue
         # These run as root, so refuse anything not owned by root or writable by
-        # group/other — a permissive mount must not become a privilege vector.
+        # group/other; a permissive mount must not become a privilege vector.
         owner="$(stat -c '%u' "${script}")"
         perms="$(stat -c '%a' "${script}")"
         if [[ "${owner}" != "0" ]]; then
@@ -141,10 +183,11 @@ run_custom_scripts() {
 }
 
 main() {
-    log "insync-docker starting (PUID=${PUID} PGID=${PGID} TZ=${TZ})"
+    local insync_ver
+    insync_ver="$(insync-headless version 2>/dev/null || echo 'unknown')"
+    log "insync-docker starting (insync-headless=${insync_ver} PUID=${PUID} PGID=${PGID} TZ=${TZ})"
 
     setup_user
-    require_var INSYNC1_USERNAME "primary Google Drive account, e.g. user@gmail.com"
     run_setup
     run_custom_scripts
 
