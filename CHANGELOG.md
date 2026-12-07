@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1](https://github.com/atmosmaciel/insync-docker/compare/v1.0.0...v1.0.1) (2026-12-07)
+
+
+### Documentation
+
+* add server/NAS installation and daily usage guides under docs/ ([1796317](https://github.com/atmosmaciel/insync-docker/commit/1796317ee17474e5c8817caca4f54cb2df9f5138))
+* add server/NAS installation and daily usage guides under docs/ ([7871cba](https://github.com/atmosmaciel/insync-docker/commit/7871cba7dde2865c7a136f860344e79751974383))
+
 ## 1.0.0 (2026-12-07)
 
 
