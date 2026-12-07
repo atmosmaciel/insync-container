@@ -1,6 +1,8 @@
-# insync-docker — universal Docker Compose definition.
+# insync-docker - Docker Compose definition for Linux hosts and Linux-based NAS platforms.
 #
-# Works on any Docker host. The x-casaos block at the bottom adds metadata so
+# Supports Linux Docker hosts (linux/amd64) and Linux-based NAS platforms such
+# as ZimaOS, CasaOS, Synology, TrueNAS SCALE, Unraid, and OpenMediaVault.
+# macOS is not supported. The x-casaos block at the bottom adds metadata so
 # the service shows up nicely in the ZimaOS / CasaOS app store; non-CasaOS
 # engines simply ignore it.
 #
@@ -11,6 +13,7 @@
 services:
   insync:
     image: ghcr.io/atmosmaciel/insync-docker:latest
+    platform: linux/amd64
     # To build locally instead of pulling, comment `image` above and uncomment:
     # build: .
     container_name: insync

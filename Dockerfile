@@ -17,7 +17,7 @@ ARG INSYNC_CODENAME=bookworm
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 LABEL org.opencontainers.image.title="insync-docker" \
-      org.opencontainers.image.description="Containerized Insync (insync-headless) Google Drive sync client, NAS/ZimaOS friendly" \
+      org.opencontainers.image.description="Containerized Insync (insync-headless) Google Drive sync client for Linux and Linux-based NAS/ZimaOS" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.source="https://github.com/atmosmaciel/insync-docker"
 

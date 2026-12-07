@@ -3,7 +3,6 @@
 data/
 **/.config/Insync/
 
-# Editor / OS noise
+# Editor noise
 .vscode/
 .idea/
-.DS_Store
