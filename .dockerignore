@@ -8,6 +8,8 @@
 *.md
 LICENSE
 assets/
+release-please-config.json
+.release-please-manifest.json
 
 # Local runtime data / secrets — must never leak into the image
 .env
