@@ -10,6 +10,7 @@ Dockerfile                       # image definition (debian-slim + insync-headle
 docker-compose.yml               # Linux/NAS compose (linux/amd64) + x-casaos metadata
 Makefile                         # Linux-enforced dev/operator tasks (run `make help`)
 AGENTS.md                        # guidance for AI coding agents
+docs/                            # server/NAS installation and daily usage guides
 rootfs/                          # files overlaid onto the image at /
   usr/local/bin/                 # entrypoint + helper scripts (the real logic)
     entrypoint.sh                #   PID1 lifecycle (via tini)

@@ -165,6 +165,18 @@ account status via `account list` -> stops the temporary daemon -> runs optional
 (`insync-headless start --no-daemon`) as the runtime user.
 See [`rootfs/usr/local/bin/`](rootfs/usr/local/bin/).
 
+## Documentation
+
+Full guides for deploying on new servers/NAS devices and daily operations live
+in [`docs/`](docs/):
+
+- [Server & NAS Installation Guide](docs/installation.md): deploy from GHCR
+  releases, link accounts via OAuth2 PKCE, assign Machine ID, upgrade, and
+  migrate.
+- [Daily Usage & Operations Guide](docs/usage.md): status, multi-cloud account
+  management, selective sync, ignore rules, proxies, custom hooks, and
+  troubleshooting.
+
 ## Contributing
 
 Build instructions, the local dev workflow, and the test checklist live in
