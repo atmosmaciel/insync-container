@@ -17,11 +17,11 @@ ARG INSYNC_CODENAME=bookworm
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 LABEL org.opencontainers.image.title="insync-docker" \
-      org.opencontainers.image.description="Containerized Insync (insync-headless) Google Drive sync client for Linux and Linux-based NAS/ZimaOS" \
+      org.opencontainers.image.description="Containerized Insync 3 Headless (Google Drive, OneDrive, Dropbox) sync client for Linux and Linux-based NAS/ZimaOS" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.source="https://github.com/atmosmaciel/insync-docker"
 
-# C.UTF-8 keeps the ncurses management TUIs (manage_selective_sync / manage_ignore_list) sane.
+# C.UTF-8 keeps the ncurses selective-sync TUI sane.
 ENV LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
     PUID=1000 \
@@ -29,7 +29,8 @@ ENV LANG=C.UTF-8 \
     TZ=Etc/UTC \
     INSYNC_DATA=/data \
     INSYNC_USER=insync \
-    DOWNLOAD=link \
+    INSYNC_CLOUD=gd \
+    DOWNLOAD=LINK \
     PROXY_MODE=NONE \
     CUSTOM_SCRIPTS_DIR=/custom-scripts
 
@@ -57,7 +58,7 @@ RUN set -eux; \
     useradd --uid 1000 --gid 1000 --home-dir "${INSYNC_DATA}" --shell /bin/bash "${INSYNC_USER}"; \
     # Cleanup.
     apt-get clean; \
-    rm -rf /var/lib/apt/lists/* /root/.config/Insync
+    rm -rf /var/lib/apt/lists/* /root/.config/Insync /root/.config/Insync-headless
 
 COPY rootfs/ /
 

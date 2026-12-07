@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# manage-ignore — open the Insync ignore-list TUI for an account.
-# Usage (inside the container): manage-ignore [account-email]
+# manage-ignore - manage Insync 3 Headless ignore rules for an account.
+# Usage (inside the container):
+#   manage-ignore [-a account-email] [-c gd|od|dx] {list|add|clear} [ARGS...]
 set -euo pipefail
 
 # shellcheck source=/usr/local/bin/lib-insync.sh
 source /usr/local/bin/lib-insync.sh
 
-export TERM="${TERM:-xterm}"
-run_as_insync insync-headless manage_ignore_list "$@"
+run_as_insync insync-headless ignore-rules "$@"

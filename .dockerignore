@@ -13,6 +13,7 @@ assets/
 .env
 data/
 **/.config/Insync/
+**/.config/Insync-headless/
 
 # Editor noise
 .vscode/

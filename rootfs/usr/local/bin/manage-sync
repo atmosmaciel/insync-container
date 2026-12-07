@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# manage-sync — open the Insync selective-sync TUI for an account.
-# Usage (inside the container): manage-sync [account-email]
+# manage-sync - open the Insync 3 Headless selective-sync ncurses TUI.
+# Usage (inside the container): manage-sync [-a account-email] [-c gd|od|dx]
 # The ncurses interface needs a TERM; default to xterm when unset.
 set -euo pipefail
 
@@ -8,4 +8,4 @@ set -euo pipefail
 source /usr/local/bin/lib-insync.sh
 
 export TERM="${TERM:-xterm}"
-run_as_insync insync-headless manage_selective_sync "$@"
+run_as_insync insync-headless selective-sync "$@"

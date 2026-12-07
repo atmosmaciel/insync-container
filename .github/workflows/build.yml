@@ -75,9 +75,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          # Zima hardware is x86; keep arm64 out of scope for now.
-          # To add arm64: platforms: linux/amd64,linux/arm64 (slower, via QEMU
-          # setup-qemu-action) — Insync ships an arm64 .deb.
+          # Official Insync Headless ships 64-bit x86 (amd64) Linux packages only.
           platforms: linux/amd64
           push: ${{ github.event_name == 'push' }}
           tags: ${{ steps.meta.outputs.tags }}

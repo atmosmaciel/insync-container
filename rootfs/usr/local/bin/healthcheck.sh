@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# healthcheck.sh — container health probe.
-# Insync exposes no network port, so health == the daemon answering get_status.
+# healthcheck.sh - container health probe.
+# Insync exposes no network port, so health == the daemon answering `status`.
 # Exit 0 = healthy, non-zero = unhealthy.
 set -euo pipefail
 
