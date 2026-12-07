@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 `insync-docker` containerizes [Insync](https://www.insynchq.com) (`insync-headless`,
-a Google Drive sync client) for any Docker host, with first-class
-**ZimaOS/CasaOS** support. It is a **from-scratch rewrite** inspired by the
+a Google Drive sync client) for any Docker host, with first-class **ZimaOS/CasaOS** support. It is a **from-scratch
+rewrite** inspired by the
 unmaintained `tiredofit/docker-insync` and `oneguynick/insync`.
 
 > The parent workspace `CLAUDE.md` (`../CLAUDE.md`) documents those two *older*
@@ -20,17 +20,17 @@ unmaintained `tiredofit/docker-insync` and `oneguynick/insync`.
 
 Always delegate specific tasks to specialized agents:
 
-| Task                            | Agent                                                             |
-|---------------------------------|-------------------------------------------------------------------|
-| Python implementation           | `python-development`                                              |
-| React/TS implementation         | `javascript-typescript:typescript-pro`, `:javascript-pro`         |
-| Backend architecture            | `backend-development:backend-architect`                           |
-| Code review                     | `comprehensive-review:code-reviewer`, `feature-dev:code-reviewer` |
-| Security review                 | `security-scanning:security-auditor`                              |
-| Performance                     | `backend-development:performance-engineer`                        |
-| Code exploration (>3 searches)  | `Explore`                                                         |
-| Technical documentation         | `documentation-generation:docs-architect`                         |
-| Testing                         | `backend-development:test-automator`, `tdd-workflows:tdd-cycle`   |
+| Task                           | Agent                                                             |
+|--------------------------------|-------------------------------------------------------------------|
+| Python implementation          | `python-development`                                              |
+| React/TS implementation        | `javascript-typescript:typescript-pro`, `:javascript-pro`         |
+| Backend architecture           | `backend-development:backend-architect`                           |
+| Code review                    | `comprehensive-review:code-reviewer`, `feature-dev:code-reviewer` |
+| Security review                | `security-scanning:security-auditor`                              |
+| Performance                    | `backend-development:performance-engineer`                        |
+| Code exploration (>3 searches) | `Explore`                                                         |
+| Technical documentation        | `documentation-generation:docs-architect`                         |
+| Testing                        | `backend-development:test-automator`, `tdd-workflows:tdd-cycle`   |
 
 **Standard flow:** implementation by the specialist agent → `code-reviewer` →
 fixes by the original agent if there are findings.
@@ -91,8 +91,8 @@ The temporary-daemon → authorize → quit → foreground-daemon dance exists b
 need a *running* daemon, but the container's main process must be the daemon
 itself in the foreground.
 
-**`/data` is the single persistent volume** — it holds both Insync's config
-(`/data/.config/Insync`) and the synced files (`/data/<email>/`). Keep it and you
+**`/data` is the single persistent volume** — it holds both Insync's config (`/data/.config/Insync`) and the synced
+files (`/data/<email>/`). Keep it and you
 never re-authorize. `insync` is the runtime user's home.
 
 **Multi-account model:** accounts are numbered env vars `INSYNC<N>_{USERNAME,
@@ -100,8 +100,8 @@ AUTH_CODE,DOWNLOAD}`, **contiguous from 1**. `insync-authorize` loops `i=1..N`
 and **stops at the first missing `INSYNC<N>_USERNAME`** — a gap silently truncates
 the list. It is **idempotent**: it snapshots `get_account_information` once and
 skips already-linked accounts (matched with `grep -qwiF`, word-boundary, to avoid
-`user@` matching `myuser@`). Unlinked accounts are warned about loudly but do
-**not** abort startup (crash-looping on a NAS is worse UX than running degraded).
+`user@` matching `myuser@`). Unlinked accounts are warned about loudly but do **not** abort startup (crash-looping on a
+NAS is worse UX than running degraded).
 
 ## Conventions (enforced by `make lint`)
 
