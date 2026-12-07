@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## What this is
 
-`insync-docker` containerizes [Insync 3 Headless](https://www.insynchq.com/headless-for-linux)
+`insync-container` containerizes [Insync 3 Headless](https://www.insynchq.com/headless-for-linux)
 (`insync-headless`, supporting Google Drive, OneDrive, and Dropbox) exclusively
 for **Linux (`linux/amd64`)** Docker hosts and Linux-based **NAS platforms**
 (with first-class **ZimaOS/CasaOS** support). macOS is not supported. It is a
@@ -47,9 +47,9 @@ lists every task; the common ones:
 
 ```bash
 make check-linux              # verify host OS is Linux (enforced by operational targets)
-make build                    # docker build --platform linux/amd64 -t ghcr.io/atmosmaciel/insync-docker:latest .
+make build                    # docker build --platform linux/amd64 -t ghcr.io/atmosmaciel/insync-container:latest .
 make build TAG=dev            # override IMAGE/TAG (PLATFORM defaults to linux/amd64)
-docker build --platform linux/amd64 --build-arg INSYNC_CODENAME=trixie -t insync-docker:trixie .
+docker build --platform linux/amd64 --build-arg INSYNC_CODENAME=trixie -t insync-container:trixie .
 
 make up / down / restart      # docker compose lifecycle (restart verifies persisted state)
 make logs                     # follow logs
@@ -124,7 +124,7 @@ already-linked accounts (matched with `grep -qwiF`, word-boundary, to avoid
   also `lib-insync.sh`'s documented requirement for sourcers.
 - **Shared logic lives in `lib-insync.sh`** (sourced, side-effect free beyond
   defining functions + loading `defaults.env`). Reuse its helpers rather than
-  reimplementing: `log`/`log_warn`/`log_error` (structured `[insync-docker] <ts>
+  reimplementing: `log`/`log_warn`/`log_error` (structured `[insync-container] <ts>
   <LEVEL>` lines, all to **stderr** so they never pollute command substitution),
   `die`, `require_var`, `validate_cloud`, `normalize_export_option`,
   `run_as_insync`, `insync_status`, `wait_for_daemon`.
@@ -139,7 +139,7 @@ already-linked accounts (matched with `grep -qwiF`, word-boundary, to avoid
 - **Idempotency is mandatory:** `entrypoint.sh` and `insync-authorize` run on
   every container start / re-invocation; new logic must be safe to re-run.
 - **Defaults are declared twice on purpose:** `Dockerfile` `ENV` and
-  `rootfs/etc/insync-docker/defaults.env` mirror each other so scripts also work
+  `rootfs/etc/insync-container/defaults.env` mirror each other so scripts also work
   standalone (e.g. `make authorize` against a live container). `defaults.env`
   uses `: "${VAR:=default}"` (only fills unset vars); env always wins. Keep them
   in sync when adding a variable.

@@ -1,6 +1,6 @@
 # Contributing & Development
 
-Thanks for your interest in improving **insync-docker**. This guide covers how
+Thanks for your interest in improving **insync-container**. This guide covers how
 to build, run, and test the project locally.
 
 ## Project layout
@@ -19,7 +19,7 @@ rootfs/                          # files overlaid onto the image at /
     manage-sync                  #   selective-sync ncurses TUI wrapper
     manage-ignore                #   ignore-rules CLI wrapper
     healthcheck.sh               #   container health probe (`insync-headless status`)
-  etc/insync-docker/defaults.env # internal defaults sourced by the scripts
+  etc/insync-container/defaults.env # internal defaults sourced by the scripts
 .github/workflows/build.yml      # CI: lint + build (PR), publish to GHCR (main/tags/release)
 .github/workflows/release-please.yml # automated release PRs, CHANGELOG.md, tags, and releases
 release-please-config.json       # release-please configuration (Conventional Commits)
@@ -60,17 +60,17 @@ All operational `Makefile` targets run `check-linux` first and build explicitly
 for `PLATFORM=linux/amd64`:
 
 ```bash
-make build                       # builds ghcr.io/atmosmaciel/insync-docker:latest (linux/amd64)
+make build                       # builds ghcr.io/atmosmaciel/insync-container:latest (linux/amd64)
 # or override the image/tag:
-make build IMAGE=insync-docker TAG=dev
+make build IMAGE=insync-container TAG=dev
 # or directly:
-docker build --platform linux/amd64 -t insync-docker:dev .
+docker build --platform linux/amd64 -t insync-container:dev .
 ```
 
 Build against a different Debian release (e.g. trixie):
 
 ```bash
-docker build --platform linux/amd64 --build-arg INSYNC_CODENAME=trixie -t insync-docker:trixie .
+docker build --platform linux/amd64 --build-arg INSYNC_CODENAME=trixie -t insync-container:trixie .
 ```
 
 ## Run locally

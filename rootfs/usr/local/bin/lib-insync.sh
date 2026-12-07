@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lib-insync.sh - shared helpers for insync-docker scripts.
+# lib-insync.sh - shared helpers for insync-container scripts.
 # Sourced, not executed. Keep it side-effect free beyond defining functions
 # and loading defaults.
 #
@@ -7,18 +7,18 @@
 # caller honoring a non-zero exit, and the helpers assume unset vars are errors.
 
 # Load internal defaults (idempotent; only fills unset vars).
-if [[ -f /etc/insync-docker/defaults.env ]]; then
+if [[ -f /etc/insync-container/defaults.env ]]; then
     # shellcheck source=/dev/null
-    source /etc/insync-docker/defaults.env
+    source /etc/insync-container/defaults.env
 fi
 
 # ---------------------------------------------------------------------------
-# Logging - structured single-line records: [insync-docker] <ts> <LEVEL> <msg>
+# Logging - structured single-line records: [insync-container] <ts> <LEVEL> <msg>
 # Goes to stderr so it never pollutes command substitution of helpers.
 # ---------------------------------------------------------------------------
 _log() {
     local level="$1"; shift
-    printf '[insync-docker] %s %-5s %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "${level}" "$*" >&2
+    printf '[insync-container] %s %-5s %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "${level}" "$*" >&2
 }
 log()       { _log "INFO" "$@"; }
 log_warn()  { _log "WARN" "$@"; }
