@@ -72,7 +72,7 @@ jobs:
             type=sha
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           # Official Insync Headless ships 64-bit x86 (amd64) Linux packages only.
