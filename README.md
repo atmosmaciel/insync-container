@@ -8,12 +8,6 @@ Linux-based NAS platforms, with first-class support for
 environments (Synology, TrueNAS SCALE, Unraid, OpenMediaVault).
 **macOS is not supported.**
 
-This is a modern, from-scratch rewrite inspired by the now-unmaintained
-[`tiredofit/docker-insync`](https://github.com/tiredofit/docker-insync) and
-[`oneguynick/insync`](https://github.com/oneguynick/insync) projects. It uses
-the official Insync 3 Headless APT repository (`apt.insync.io`), runs as a
-non-root user, and keeps all logic in a small, auditable set of shell scripts.
-
 ## Features
 
 - **Insync 3 Headless** installed from the official `apt.insync.io` repo (keyring
