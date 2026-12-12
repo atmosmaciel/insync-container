@@ -55,7 +55,7 @@ jobs:
         run: shellcheck -x -P rootfs rootfs/usr/local/bin/*
 
       - name: Lint Dockerfile (hadolint)
-        uses: hadolint/hadolint-action@v3.3.0
+        uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: Dockerfile
 
